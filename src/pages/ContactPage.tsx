@@ -1,7 +1,12 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Instagram, ArrowUpRight } from 'lucide-react';
-import { TelegramIcon, OFFICIAL_INSTAGRAM_URL, OFFICIAL_TELEGRAM_URL } from '../components/TelegramIcon';
+import { Instagram, Linkedin, ArrowUpRight } from 'lucide-react';
+import {
+  TelegramIcon,
+  OFFICIAL_INSTAGRAM_URL,
+  OFFICIAL_TELEGRAM_URL,
+  OFFICIAL_LINKEDIN_URL,
+} from '../components/TelegramIcon';
 import { Language, translations } from '../lib/i18n';
 
 interface ContactPageProps {
@@ -62,7 +67,7 @@ const InstagramChannelCard: React.FC<ChannelCardProps> = ({ t, reducedMotion }) 
               dir="ltr"
               className="text-xs font-mono font-bold text-rose-600 dark:text-rose-400 px-3 py-1 rounded-lg bg-rose-500/10 border border-rose-500/15"
             >
-              @youneel.i
+              @_youneel.i
             </span>
           </div>
 
@@ -162,12 +167,78 @@ const TelegramChannelCard: React.FC<ChannelCardProps> = ({ t, reducedMotion }) =
   );
 };
 
+const LinkedInChannelCard: React.FC<ChannelCardProps> = ({ t, reducedMotion }) => {
+  return (
+    <motion.a
+      href={OFFICIAL_LINKEDIN_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-testid="social-card-linkedin"
+      aria-label={t.linkedinHandleAria}
+      title={t.linkedinHandleAria}
+      initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={reducedMotion ? undefined : { y: -4 }}
+      whileTap={reducedMotion ? undefined : { scale: 0.99 }}
+      transition={{ type: 'spring', stiffness: 320, damping: 22, delay: reducedMotion ? 0 : 0.12 }}
+      className="group relative flex flex-col justify-between rounded-3xl p-[1.5px] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0c0c0e] shadow-sm hover:shadow-xl hover:shadow-blue-600/15 transition-shadow duration-300"
+    >
+      {/* LinkedIn professional blue border */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 rounded-3xl bg-gradient-to-br from-[#0A66C2]/60 via-[#0077B5]/60 to-[#38bdf8]/55 opacity-70 group-hover:opacity-100 transition-opacity duration-300"
+      />
+
+      {!reducedMotion && (
+        <motion.span
+          aria-hidden="true"
+          animate={{ opacity: [0.14, 0.34, 0.14] }}
+          transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
+          className="pointer-events-none absolute -inset-1 rounded-3xl bg-gradient-to-tr from-[#0A66C2]/25 via-[#0077B5]/20 to-[#38bdf8]/25 blur-lg -z-10"
+        />
+      )}
+
+      <div className="relative h-full overflow-hidden rounded-[22.5px] bg-white dark:bg-[#121214] p-6 sm:p-8 flex flex-col justify-between gap-6">
+        <div className="relative space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#004182] via-[#0A66C2] to-[#0077B5] text-white flex items-center justify-center shadow-md shadow-blue-600/20 transition-transform duration-300 group-hover:scale-110 shrink-0">
+              <Linkedin className="w-6 h-6" />
+            </div>
+            <span
+              dir="ltr"
+              className="text-xs font-mono font-bold text-blue-600 dark:text-blue-400 px-3 py-1 rounded-lg bg-blue-600/10 border border-blue-600/15"
+            >
+              in/youneel6
+            </span>
+          </div>
+
+          <div className="space-y-1.5 text-start">
+            <h2 className="text-xl font-bold tracking-tight text-zinc-950 dark:text-white">
+              {t.linkedinChannelTitle}
+            </h2>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              {t.linkedinChannelDesc}
+            </p>
+          </div>
+        </div>
+
+        <div className="relative pt-4 border-t border-black/5 dark:border-white/10 flex items-center justify-between text-sm font-bold text-zinc-950 dark:text-white">
+          <span>{t.openLinkedinBtn}</span>
+          <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-zinc-100 dark:bg-zinc-900 group-hover:bg-gradient-to-tr group-hover:from-[#004182] group-hover:to-[#0A66C2] group-hover:text-white transition-all duration-300">
+            <ArrowUpRight className="w-4 h-4 rtl:rotate-[-90deg] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </span>
+        </div>
+      </div>
+    </motion.a>
+  );
+};
+
 export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
   const t = translations[lang];
   const shouldReduceMotion = Boolean(useReducedMotion());
 
   return (
-    <div className="space-y-8 max-w-4xl mx-auto px-4 sm:px-6 py-8">
+    <div className="space-y-8 max-w-5xl mx-auto px-4 sm:px-6 py-8">
       <div className="border-b border-black/5 dark:border-white/10 pb-6 text-center sm:text-start">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">
           {t.contactTitle}
@@ -177,10 +248,11 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
         </p>
       </div>
 
-      {/* Two Completely Independent Official Social Channel Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+      {/* Independent Official Social Channel Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
         <InstagramChannelCard t={t} reducedMotion={shouldReduceMotion} />
         <TelegramChannelCard t={t} reducedMotion={shouldReduceMotion} />
+        <LinkedInChannelCard t={t} reducedMotion={shouldReduceMotion} />
       </div>
     </div>
   );

@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
-import { Shield, FileText, X, Instagram } from 'lucide-react';
-import { TelegramIcon, OFFICIAL_INSTAGRAM_URL, OFFICIAL_TELEGRAM_URL } from './TelegramIcon';
+import { Shield, FileText, X, Instagram, Linkedin } from 'lucide-react';
+import {
+  TelegramIcon,
+  OFFICIAL_INSTAGRAM_URL,
+  OFFICIAL_TELEGRAM_URL,
+  OFFICIAL_LINKEDIN_URL,
+} from './TelegramIcon';
 import { Language, translations } from '../lib/i18n';
 
 interface FooterProps {
@@ -53,7 +58,7 @@ export const Footer: React.FC<FooterProps> = ({ lang }) => {
                 className="group flex items-center gap-1.5 hover:text-pink-600 dark:hover:text-pink-400 transition-colors"
               >
                 <Instagram className="w-3.5 h-3.5 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6" />
-                <span>@youneel.i</span>
+                <span>@_youneel.i</span>
               </a>
               <a
                 href={OFFICIAL_TELEGRAM_URL}
@@ -66,6 +71,18 @@ export const Footer: React.FC<FooterProps> = ({ lang }) => {
               >
                 <TelegramIcon className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 <span>@youne_el_i</span>
+              </a>
+              <a
+                href={OFFICIAL_LINKEDIN_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                dir="ltr"
+                aria-label={t.linkedinHandleAria}
+                title={t.linkedinHandleAria}
+                className="group flex items-center gap-1.5 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              >
+                <Linkedin className="w-3.5 h-3.5 transition-transform duration-200 group-hover:scale-110" />
+                <span>in/youneel6</span>
               </a>
             </div>
           </div>

@@ -1,7 +1,8 @@
 import React from 'react';
 
-export const OFFICIAL_INSTAGRAM_URL = 'https://www.instagram.com/youneel.i';
+export const OFFICIAL_INSTAGRAM_URL = 'https://www.instagram.com/_youneel.i/';
 export const OFFICIAL_TELEGRAM_URL = 'https://t.me/youne_el_i';
+export const OFFICIAL_LINKEDIN_URL = 'https://www.linkedin.com/in/youneel6';
 
 interface TelegramIconProps {
   className?: string;

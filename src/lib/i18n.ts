@@ -739,6 +739,10 @@ export interface Translations {
   telegramChannelDesc: string;
   openTelegramBtn: string;
   telegramHandleAria: string;
+  linkedinChannelTitle: string;
+  linkedinChannelDesc: string;
+  openLinkedinBtn: string;
+  linkedinHandleAria: string;
   marketFilterAll: string;
   marketFilterGold: string;
   marketFilterIndices: string;
@@ -1185,12 +1189,12 @@ export const translations: Record<Language, Translations> = {
     riskWarning: 'RISK WARNING: CFDs and leveraged financial instruments carry a high level of risk to your capital and may not be suitable for all investors. Never trade with money you cannot afford to lose.',
 
     contactTitle: 'Official Social Channels',
-    contactSubtitle: 'Connect with YOUNEEL TRADING on our official Instagram and Telegram channels.',
-    connectInstagramHeading: 'Follow @youneel.i & @youne_el_i',
-    instagramNotice: 'Stay connected via our verified Instagram (@youneel.i) and Telegram (@youne_el_i) channels for daily market breakdowns and community announcements.',
-    instagramBtn: 'Instagram @youneel.i',
+    contactSubtitle: 'Connect with YOUNEEL TRADING on our official Instagram, Telegram, and LinkedIn channels.',
+    connectInstagramHeading: 'Follow @_youneel.i & @youne_el_i',
+    instagramNotice: 'Stay connected via our verified Instagram (@_youneel.i), Telegram (@youne_el_i), and LinkedIn (in/youneel6) channels for daily market breakdowns and community announcements.',
+    instagramBtn: 'Instagram @_youneel.i',
     telegramBtn: 'Telegram @youne_el_i',
-    followHandleAria: 'Visit official YOUNEEL TRADING Instagram profile @youneel.i',
+    followHandleAria: 'Visit official YOUNEEL TRADING Instagram profile @_youneel.i',
     dailyBreakdownsBadge: 'Daily Market Breakdowns',
     giveawayAlertsBadge: 'Giveaway Announcements',
     directInquiriesTitle: 'Direct Trader Inquiries & Broker Support',
@@ -1485,6 +1489,10 @@ export const translations: Record<Language, Translations> = {
     telegramChannelDesc: 'Real-time market notes, macro release alerts, and direct community announcements on our official Telegram channel.',
     openTelegramBtn: 'Open Telegram',
     telegramHandleAria: 'Contact us on Telegram @youne_el_i',
+    linkedinChannelTitle: 'LinkedIn',
+    linkedinChannelDesc: 'Institutional market research, professional networking, and career or partnership updates on our official LinkedIn profile.',
+    openLinkedinBtn: 'Open LinkedIn',
+    linkedinHandleAria: 'Visit official YOUNEEL TRADING LinkedIn profile in/youneel6',
     marketFilterAll: 'ALL MARKETS',
     marketFilterGold: 'GOLD',
     marketFilterIndices: 'NASDAQ / US INDICES',
@@ -1929,12 +1937,12 @@ export const translations: Record<Language, Translations> = {
     riskWarning: 'تحذير المخاطر: تنطوي عقود الفروقات والتداول بالرافعة المالية على درجة عالية من المخاطرة برأس المال وقد لا تكون مناسبة لجميع المستثمرين. لا تتداول بأموال لا يمكنك تحمل خسارتها.',
 
     contactTitle: 'القنوات الرسمية للتواصل',
-    contactSubtitle: 'تواصل مع YOUNEEL TRADING عبر حساباتنا الرسمية على إنستغرام وتيليجرام.',
-    connectInstagramHeading: 'تابعنا عبر @youneel.i و @youne_el_i',
-    instagramNotice: 'ابقَ على تواصل عبر حسابنا الرسمي على إنستغرام (@youneel.i) وقناتنا على تيليجرام (@youne_el_i) لمتابعة التحليلات اليومية وتحديثات المجتمع.',
-    instagramBtn: 'إنستغرام @youneel.i',
+    contactSubtitle: 'تواصل مع YOUNEEL TRADING عبر حساباتنا الرسمية على إنستغرام وتيليجرام ولينكدإن.',
+    connectInstagramHeading: 'تابعنا عبر @_youneel.i و @youne_el_i',
+    instagramNotice: 'ابقَ على تواصل عبر حسابنا الرسمي على إنستغرام (@_youneel.i) وقناتنا على تيليجرام (@youne_el_i) وحسابنا على لينكدإن (in/youneel6) لمتابعة التحليلات اليومية وتحديثات المجتمع.',
+    instagramBtn: 'إنستغرام @_youneel.i',
     telegramBtn: 'تيليجرام @youne_el_i',
-    followHandleAria: 'زيارة الحساب الرسمي ليونيل للتداول على إنستغرام @youneel.i',
+    followHandleAria: 'زيارة الحساب الرسمي ليونيل للتداول على إنستغرام @_youneel.i',
     dailyBreakdownsBadge: 'تحليلات يومية',
     giveawayAlertsBadge: 'إعلانات السحوبات والجوائز',
     directInquiriesTitle: 'الاستفسارات المباشرة وشراكات الوسطاء',
@@ -2229,6 +2237,10 @@ export const translations: Record<Language, Translations> = {
     telegramChannelDesc: 'تنبيهات البيانات الاقتصادية، وتحديثات الأسواق المباشرة، وإعلانات المجتمع عبر قناتنا الرسمية على تيليجرام.',
     openTelegramBtn: 'فتح تيليجرام',
     telegramHandleAria: 'تواصل معنا عبر تيليجرام @youne_el_i',
+    linkedinChannelTitle: 'لينكدإن (LinkedIn)',
+    linkedinChannelDesc: 'أبحاث الأسواق المؤسسية، والتواصل المهني، وتحديثات الشراكات والعمل عبر ملفنا الرسمي على لينكدإن.',
+    openLinkedinBtn: 'فتح لينكدإن',
+    linkedinHandleAria: 'زيارة الملف الرسمي على لينكدإن in/youneel6',
     marketFilterAll: 'جميع الأسواق',
     marketFilterGold: 'الذهب (GOLD)',
     marketFilterIndices: 'ناسداك والمؤشرات الأمريكية',
