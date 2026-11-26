@@ -269,6 +269,8 @@ export default function App() {
             {!isOwnerRoute && currentTab === 'analysis' && (
               <AnalysisPage
                 lang={lang}
+                quotes={liveQuotes}
+                quoteErrors={quoteErrors}
                 selectedSymbol={activeSymbol}
                 onSelectSymbol={setActiveSymbol}
                 onOpenTerminal={handleOpenTerminal}

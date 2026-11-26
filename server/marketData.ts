@@ -1263,7 +1263,7 @@ export async function getVerifiedMarketData(
   const combinedFallbackReason = candleBundle.fallbackReason || quote.fallbackReason;
 
   // Align active candle tip with the verified live quote when sharing the same provider family
-  // (e.g., Coinbase WS BTC-USD quote -> Coinbase candles, or Yahoo live quote -> Yahoo candles)
+  // or when a verified spot quote is within tight cross-feed parity (<3%)
   let syncedCandles = candleBundle.candles;
   if (syncedCandles.length > 0 && Number.isFinite(quote.price) && quote.price > 0) {
     const tfSecondsMap: Record<SupportedTimeframe, number> = {
@@ -1284,7 +1284,10 @@ export async function getVerifiedMarketData(
 
     const quoteSec = Math.floor(new Date(quote.sourceTimestamp).getTime() / 1000);
     const lastBar = syncedCandles[syncedCandles.length - 1];
-    if (sameFeedFamily && Number.isFinite(quoteSec) && quoteSec >= lastBar.time) {
+    const relDiff = lastBar.close > 0 ? Math.abs(quote.price - lastBar.close) / lastBar.close : 1;
+    const canAlignTip = sameFeedFamily || (!quote.fallbackUsed && relDiff < 0.03);
+
+    if (canAlignTip && Number.isFinite(quoteSec) && quoteSec >= lastBar.time) {
       const updated = [...syncedCandles];
       const dec = INSTRUMENT_SPECS[symbol].decimals;
       const factor = Math.pow(10, dec);
@@ -1296,7 +1299,7 @@ export async function getVerifiedMarketData(
           low: Math.min(lastBar.low, qPrice),
           close: qPrice,
         };
-      } else if (symbol === 'BTCUSD' || quoteSec - lastBar.time < tfSec * 2) {
+      } else if (symbol === 'BTCUSD' || quoteSec - lastBar.time < tfSec * 4) {
         const bucketStart = Math.floor(quoteSec / tfSec) * tfSec;
         updated.push({
           time: bucketStart,

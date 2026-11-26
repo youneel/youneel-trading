@@ -18,7 +18,8 @@ import {
   Server,
   Landmark,
 } from 'lucide-react';
-import { Language, translations, translateApiError } from '../lib/i18n';
+import { Language, translations, translateApiError, translateFreshness } from '../lib/i18n';
+import type { MarketQuote, SymbolQuoteError } from '../hooks/useLivePrices';
 import { ProtectedContent } from '../components/ProtectedContent';
 import {
   FundamentalAnalysisView,
@@ -50,6 +51,7 @@ interface HistoricalOutcomeEvaluation {
 interface DailyAnalysisResponse {
   snapshot: DailyAnalysisSnapshot;
   intradayUpdates: IntradayUpdateRecord[];
+  liveQuote?: MarketQuote | null;
   availableDates: string[];
   historicalOutcome: HistoricalOutcomeEvaluation;
   isPresentDay: boolean;
@@ -77,6 +79,8 @@ interface SchedulerStatusResponse {
 
 interface AnalysisPageProps {
   lang: Language;
+  quotes?: Record<string, MarketQuote>;
+  quoteErrors?: Record<string, SymbolQuoteError>;
   selectedSymbol?: SupportedSymbol;
   onSelectSymbol?: (sym: SupportedSymbol) => void;
   onOpenTerminal?: (sym: SupportedSymbol) => void;
@@ -84,6 +88,8 @@ interface AnalysisPageProps {
 
 export const AnalysisPage: React.FC<AnalysisPageProps> = ({
   lang,
+  quotes = {},
+  quoteErrors = {},
   selectedSymbol: externalSymbol,
   onSelectSymbol,
   onOpenTerminal,
@@ -106,6 +112,7 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
   const [showSchedulerPanel, setShowSchedulerPanel] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshingIntraday, setRefreshingIntraday] = useState(false);
+  const [recomputing, setRecomputing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const spec = INSTRUMENT_SPECS[symbol];
@@ -182,13 +189,14 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
     fetchFundamentalOverview();
   }, [fetchDailyReport, fetchSchedulerStatus, fetchFundamentalOverview]);
 
-  const handleIntradayEvaluate = async () => {
-    setRefreshingIntraday(true);
+  const handleIntradayEvaluate = async (recompute = false) => {
+    if (recompute) setRecomputing(true);
+    else setRefreshingIntraday(true);
     try {
       const res = await fetch('/api/analysis/intraday-refresh', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ symbol }),
+        body: JSON.stringify({ symbol, recompute }),
       });
       if (res.ok) {
         const json = await res.json();
@@ -197,6 +205,7 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
       }
     } finally {
       setRefreshingIntraday(false);
+      setRecomputing(false);
     }
   };
 
@@ -263,6 +272,26 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
 
   const snap = data?.snapshot;
   const latestIntraday = data?.intradayUpdates?.[0];
+  const activeQuote = data?.isPresentDay ? (quotes[symbol] ?? data?.liveQuote ?? null) : null;
+  const activeQuoteErr = quoteErrors[symbol];
+  const livePriceValue = data?.isPresentDay
+    ? (activeQuote?.price ?? latestIntraday?.currentPrice ?? null)
+    : null;
+  const liveDeltaPct =
+    snap && livePriceValue !== null && snap.referencePrice > 0
+      ? Number((((livePriceValue - snap.referencePrice) / snap.referencePrice) * 100).toFixed(2))
+      : (latestIntraday?.priceDeltaPct ?? 0);
+
+  let effectiveValidityStatus = latestIntraday?.validityStatus;
+  if (data?.isPresentDay && snap && livePriceValue !== null) {
+    const invPrice = snap.invalidationConditions?.primaryInvalidationPrice;
+    const invDir = snap.invalidationConditions?.direction;
+    if (invPrice !== null && invPrice !== undefined) {
+      if ((invDir === 'below' && livePriceValue < invPrice) || (invDir === 'above' && livePriceValue > invPrice)) {
+        effectiveValidityStatus = 'INVALIDATED';
+      }
+    }
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
@@ -302,15 +331,26 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
           )}
 
           {data?.isPresentDay && (
-            <button
-              type="button"
-              onClick={handleIntradayEvaluate}
-              disabled={refreshingIntraday || loading}
-              className="px-3 py-1.5 rounded-lg bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${refreshingIntraday ? 'animate-spin' : ''}`} />
-              <span>{t.checkIntradayBtn}</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => handleIntradayEvaluate(false)}
+                disabled={refreshingIntraday || recomputing || loading}
+                className="px-3 py-1.5 rounded-lg bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshingIntraday ? 'animate-spin' : ''}`} />
+                <span>{t.checkIntradayBtn}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleIntradayEvaluate(true)}
+                disabled={refreshingIntraday || recomputing || loading}
+                className="px-3 py-1.5 rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-[#121214] text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-50"
+              >
+                <Activity className={`w-3.5 h-3.5 ${recomputing ? 'animate-pulse text-emerald-500' : 'text-zinc-400'}`} />
+                <span>{t.recalculateBiasBtn}</span>
+              </button>
+            </>
           )}
 
           <button
@@ -575,25 +615,63 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   {renderBiasBadge(snap.dailyBias)}
-                  {latestIntraday && renderValidityBadge(latestIntraday.validityStatus)}
+                  {effectiveValidityStatus && renderValidityBadge(effectiveValidityStatus)}
                   <span className="text-xs font-mono tabular-nums text-zinc-600 dark:text-zinc-300">
                     {t.snapshotPricePrefix}{' '}
                     <strong className="text-zinc-950 dark:text-white" dir="ltr">
                       {formatNum(snap.referencePrice)}
                     </strong>
                   </span>
-                  {latestIntraday && (
-                    <span className="text-xs font-mono tabular-nums text-zinc-500">
-                      {t.livePrefix}{' '}
-                      <strong className="text-zinc-900 dark:text-zinc-100" dir="ltr">
-                        {formatNum(latestIntraday.currentPrice)}
-                      </strong>{' '}
-                      <span dir="ltr">
-                        ({latestIntraday.priceDeltaPct >= 0 ? '+' : ''}
-                        {latestIntraday.priceDeltaPct}%)
+                  {data.isPresentDay && livePriceValue !== null && (
+                    <span className="inline-flex flex-wrap items-center gap-1.5 text-xs font-mono tabular-nums text-zinc-600 dark:text-zinc-300">
+                      <span>{t.livePrefix}</span>
+                      <strong className="text-zinc-950 dark:text-white text-sm" dir="ltr">
+                        {formatNum(livePriceValue)}
+                      </strong>
+                      <span
+                        dir="ltr"
+                        className={
+                          liveDeltaPct >= 0
+                            ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                            : 'text-rose-600 dark:text-rose-400 font-semibold'
+                        }
+                      >
+                        ({liveDeltaPct >= 0 ? '+' : ''}
+                        {liveDeltaPct}%)
                       </span>
+                      {activeQuote && !activeQuoteErr && (
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-sans font-bold uppercase ${
+                            activeQuote.isLive && !activeQuote.fallbackUsed
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                              : activeQuote.freshness === 'market_closed'
+                              ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
+                              : 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+                          }`}
+                        >
+                          {translateFreshness(
+                            activeQuote.freshness,
+                            activeQuote.isLive,
+                            activeQuote.fallbackUsed,
+                            lang
+                          )}
+                        </span>
+                      )}
                     </span>
                   )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-400 pt-0.5">
+                  <span>
+                    {t.quoteSourcePrefix}{' '}
+                    <span className="text-zinc-600 dark:text-zinc-300" dir="ltr">
+                      {activeQuote?.source || snap.marketDataRef.quoteSource}
+                    </span>
+                  </span>
+                  <span>•</span>
+                  <span dir="ltr">
+                    {new Date(activeQuote?.sourceTimestamp || snap.marketDataRef.quoteTimestamp).toLocaleTimeString()}
+                  </span>
                 </div>
               </div>
 

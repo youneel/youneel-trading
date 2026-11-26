@@ -277,7 +277,7 @@
       },
       "afterRelease": {
         "stage": "AFTER_RELEASE",
-        "generatedAt": "2026-11-18T23:10:23.603Z",
+        "generatedAt": "2026-11-26T20:39:56.025Z",
         "headlineAssessment": "Core CPI (+0.3% MoM, N/A% YoY) signals persistent underlying inflation pressure.",
         "policyImplication": "Supports higher-for-longer Federal Funds rate expectations and dampens near-term rate-cut pricing.",
         "signalClassification": "HAWKISH",
@@ -319,16 +319,16 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 3726.47,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 88% alignment)."
+              "referencePrice": 3567.29,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 71% alignment)."
             },
             "postReleaseReaction": {
-              "available": true,
-              "referencePriceBefore": 4052.69,
-              "observedPriceAfter": 4044.15,
-              "pctMove": -0.211,
-              "directionConfirmed": "CONFIRMED",
-              "timestamp": "2026-11-10T15:00:00.000Z"
+              "available": false,
+              "referencePriceBefore": null,
+              "observedPriceAfter": null,
+              "pctMove": null,
+              "directionConfirmed": "UNAVAILABLE",
+              "timestamp": null
             }
           },
           "NASDAQ": {
@@ -349,8 +349,8 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 27116.26,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 63% alignment)."
+              "referencePrice": 26046.9,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 55% alignment)."
             },
             "postReleaseReaction": {
               "available": true,
@@ -378,17 +378,17 @@
             ],
             "technicalAlignment": {
               "status": "ALIGNED",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 62485.97,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 78% alignment)."
+              "technicalBias": "Bearish",
+              "referencePrice": 60691.63,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Bearish at 49% alignment)."
             },
             "postReleaseReaction": {
-              "available": true,
-              "referencePriceBefore": 73646.54,
-              "observedPriceAfter": 73131.48,
-              "pctMove": -0.699,
-              "directionConfirmed": "CONFIRMED",
-              "timestamp": "2026-11-10T15:00:00.000Z"
+              "available": false,
+              "referencePriceBefore": null,
+              "observedPriceAfter": null,
+              "pctMove": null,
+              "directionConfirmed": "UNAVAILABLE",
+              "timestamp": null
             }
           },
           "EURUSD": {
@@ -409,16 +409,16 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.0978,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 89% alignment)."
+              "referencePrice": 1.0975,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 66% alignment)."
             },
             "postReleaseReaction": {
-              "available": true,
-              "referencePriceBefore": 1.11894,
-              "observedPriceAfter": 1.11632,
-              "pctMove": -0.234,
-              "directionConfirmed": "CONFIRMED",
-              "timestamp": "2026-11-10T15:00:00.000Z"
+              "available": false,
+              "referencePriceBefore": null,
+              "observedPriceAfter": null,
+              "pctMove": null,
+              "directionConfirmed": "UNAVAILABLE",
+              "timestamp": null
             }
           },
           "GBPUSD": {
@@ -439,16 +439,16 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.3151,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 69% alignment)."
+              "referencePrice": 1.3108,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 58% alignment)."
             },
             "postReleaseReaction": {
-              "available": true,
-              "referencePriceBefore": 1.33928,
-              "observedPriceAfter": 1.33364,
-              "pctMove": -0.421,
-              "directionConfirmed": "CONFIRMED",
-              "timestamp": "2026-11-10T15:00:00.000Z"
+              "available": false,
+              "referencePriceBefore": null,
+              "observedPriceAfter": null,
+              "pctMove": null,
+              "directionConfirmed": "UNAVAILABLE",
+              "timestamp": null
             }
           },
           "USDJPY": {
@@ -469,16 +469,16 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Bullish",
-              "referencePrice": 159.271,
-              "note": "Fundamental macro lean (BULLISH) aligns with daily technical structure (Bullish at 44% alignment)."
+              "referencePrice": 159.264,
+              "note": "Fundamental macro lean (BULLISH) aligns with daily technical structure (Bullish at 42% alignment)."
             },
             "postReleaseReaction": {
-              "available": true,
-              "referencePriceBefore": 158.51,
-              "observedPriceAfter": 158.682,
-              "pctMove": 0.109,
-              "directionConfirmed": "CONFIRMED",
-              "timestamp": "2026-11-10T15:00:00.000Z"
+              "available": false,
+              "referencePriceBefore": null,
+              "observedPriceAfter": null,
+              "pctMove": null,
+              "directionConfirmed": "UNAVAILABLE",
+              "timestamp": null
             }
           },
           "US30": {
@@ -498,9 +498,9 @@
             ],
             "technicalAlignment": {
               "status": "ALIGNED",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 50198.17,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 65% alignment)."
+              "technicalBias": "Bearish",
+              "referencePrice": 50182.95,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Bearish at 28% alignment)."
             },
             "postReleaseReaction": {
               "available": true,
@@ -526,18 +526,18 @@
               "EIA crude inventory draw/build or geopolitical supply disruption dominating macro print"
             ],
             "technicalAlignment": {
-              "status": "ALIGNED",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 81.89,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 65% alignment)."
+              "status": "INSUFFICIENT_EVIDENCE",
+              "technicalBias": "Neutral",
+              "referencePrice": 84.91,
+              "note": "Fundamental assessment is BEARISH while daily technical structure is Neutral (0% alignment)."
             },
             "postReleaseReaction": {
-              "available": true,
-              "referencePriceBefore": 84.43,
-              "observedPriceAfter": 85.68,
-              "pctMove": 1.481,
-              "directionConfirmed": "CONTRADICTED",
-              "timestamp": "2026-11-10T15:00:00.000Z"
+              "available": false,
+              "referencePriceBefore": null,
+              "observedPriceAfter": null,
+              "pctMove": null,
+              "directionConfirmed": "UNAVAILABLE",
+              "timestamp": null
             }
           }
         },
@@ -571,7 +571,7 @@
           "summary": "In October 2026, headline CPI (BLS series CUSR0000SA0) rose 0.35% MoM, while core CPI ex-food and energy (BLS series CUSR0000SA0L1E) increased 0.3% MoM. Both monthly figures matched the prior reference comparison of +0.35% MoM for headline and +0.3% MoM for core. Year-over-year readings for October 2026 headline and core CPI are N/A%, relative to the prior reference headline rate of 4.08% YoY."
         }
       },
-      "lastSyncedAt": "2026-11-18T23:10:23.603Z"
+      "lastSyncedAt": "2026-11-26T20:39:56.025Z"
     },
     "CPI_2026-11": {
       "id": "CPI_2026-11",
@@ -840,7 +840,7 @@
         }
       },
       "afterRelease": null,
-      "lastSyncedAt": "2026-11-18T23:10:23.877Z"
+      "lastSyncedAt": "2026-11-26T20:39:56.247Z"
     },
     "CPI_2026-12": {
       "id": "CPI_2026-12",
@@ -1109,7 +1109,7 @@
         }
       },
       "afterRelease": null,
-      "lastSyncedAt": "2026-11-18T23:10:24.073Z"
+      "lastSyncedAt": "2026-11-26T20:39:56.609Z"
     },
     "PPI_2026-10": {
       "id": "PPI_2026-10",
@@ -1380,7 +1380,7 @@
       },
       "afterRelease": {
         "stage": "AFTER_RELEASE",
-        "generatedAt": "2026-11-18T23:10:24.293Z",
+        "generatedAt": "2026-11-26T20:39:56.730Z",
         "headlineAssessment": "Producer price pipeline firming (Core PPI +0.49% MoM) suggests sticky upstream cost pressures.",
         "policyImplication": "Modest hawkish lean; however PPI pass-through to consumer CPI depends on retail margins and PCE-linked healthcare/airfare weights (same-month Core CPI: 0.3% MoM).",
         "signalClassification": "HAWKISH",
@@ -1418,16 +1418,16 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 3726.47,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 88% alignment)."
+              "referencePrice": 3567.29,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 71% alignment)."
             },
             "postReleaseReaction": {
-              "available": true,
-              "referencePriceBefore": 3880.75,
-              "observedPriceAfter": 3873.85,
-              "pctMove": -0.178,
-              "directionConfirmed": "CONFIRMED",
-              "timestamp": "2026-11-13T15:00:00.000Z"
+              "available": false,
+              "referencePriceBefore": null,
+              "observedPriceAfter": null,
+              "pctMove": null,
+              "directionConfirmed": "UNAVAILABLE",
+              "timestamp": null
             }
           },
           "NASDAQ": {
@@ -1448,8 +1448,8 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 27116.26,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 63% alignment)."
+              "referencePrice": 26046.9,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 55% alignment)."
             },
             "postReleaseReaction": {
               "available": true,
@@ -1477,17 +1477,17 @@
             ],
             "technicalAlignment": {
               "status": "ALIGNED",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 62485.97,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 78% alignment)."
+              "technicalBias": "Bearish",
+              "referencePrice": 60691.63,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Bearish at 49% alignment)."
             },
             "postReleaseReaction": {
-              "available": true,
-              "referencePriceBefore": 69494.34,
-              "observedPriceAfter": 68826.23,
-              "pctMove": -0.961,
-              "directionConfirmed": "CONFIRMED",
-              "timestamp": "2026-11-13T15:00:00.000Z"
+              "available": false,
+              "referencePriceBefore": null,
+              "observedPriceAfter": null,
+              "pctMove": null,
+              "directionConfirmed": "UNAVAILABLE",
+              "timestamp": null
             }
           },
           "EURUSD": {
@@ -1508,8 +1508,8 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.0978,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 89% alignment)."
+              "referencePrice": 1.0975,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 66% alignment)."
             },
             "postReleaseReaction": {
               "available": true,
@@ -1538,8 +1538,8 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.3151,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 69% alignment)."
+              "referencePrice": 1.3108,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 58% alignment)."
             },
             "postReleaseReaction": {
               "available": true,
@@ -1568,8 +1568,8 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Bullish",
-              "referencePrice": 159.271,
-              "note": "Fundamental macro lean (BULLISH) aligns with daily technical structure (Bullish at 44% alignment)."
+              "referencePrice": 159.264,
+              "note": "Fundamental macro lean (BULLISH) aligns with daily technical structure (Bullish at 42% alignment)."
             },
             "postReleaseReaction": {
               "available": true,
@@ -1597,9 +1597,9 @@
             ],
             "technicalAlignment": {
               "status": "ALIGNED",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 50198.17,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 65% alignment)."
+              "technicalBias": "Bearish",
+              "referencePrice": 50182.95,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Bearish at 28% alignment)."
             },
             "postReleaseReaction": {
               "available": true,
@@ -1625,10 +1625,10 @@
               "EIA crude inventory draw/build or geopolitical supply disruption dominating macro print"
             ],
             "technicalAlignment": {
-              "status": "ALIGNED",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 81.89,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 65% alignment)."
+              "status": "INSUFFICIENT_EVIDENCE",
+              "technicalBias": "Neutral",
+              "referencePrice": 84.91,
+              "note": "Fundamental assessment is BEARISH while daily technical structure is Neutral (0% alignment)."
             },
             "postReleaseReaction": {
               "available": true,
@@ -1670,7 +1670,7 @@
           "summary": "Headline Final Demand PPI for October 2026 increased 0.35% MoM and 6.52% YoY (BLS WPSFD4). Core Final Demand PPI rose 0.49% MoM and 4.86% YoY (BLS WPSFD49116), posting a higher monthly gain than the headline figure while remaining lower on an annual basis. Analytical interpretation remains bounded by the fact that producer prices do not pass through 1-for-1 to CPI, as margins and volatile energy/food swings frequently create divergence."
         }
       },
-      "lastSyncedAt": "2026-11-18T23:10:24.293Z"
+      "lastSyncedAt": "2026-11-26T20:39:56.730Z"
     },
     "PPI_2026-11": {
       "id": "PPI_2026-11",
@@ -1931,7 +1931,7 @@
         }
       },
       "afterRelease": null,
-      "lastSyncedAt": "2026-11-18T23:10:24.577Z"
+      "lastSyncedAt": "2026-11-26T20:39:56.992Z"
     },
     "PPI_2026-12": {
       "id": "PPI_2026-12",
@@ -2192,7 +2192,7 @@
         }
       },
       "afterRelease": null,
-      "lastSyncedAt": "2026-11-18T23:10:24.733Z"
+      "lastSyncedAt": "2026-11-26T20:39:57.139Z"
     },
     "NFP_2026-10": {
       "id": "NFP_2026-10",
@@ -2467,7 +2467,7 @@
       },
       "afterRelease": {
         "stage": "AFTER_RELEASE",
-        "generatedAt": "2026-11-18T23:10:24.889Z",
+        "generatedAt": "2026-11-26T20:39:57.250Z",
         "headlineAssessment": "Tight labor market across headline payrolls (+165K), low unemployment (4.1%), and firm hourly earnings (0.37% MoM).",
         "policyImplication": "Reduces urgency for Fed rate cuts because robust job creation paired with firm wage inflation can sustain services inflation.",
         "signalClassification": "HAWKISH",
@@ -2507,8 +2507,8 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 3726.47,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 88% alignment)."
+              "referencePrice": 3567.29,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 71% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -2537,8 +2537,8 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 27116.26,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 63% alignment)."
+              "referencePrice": 26046.9,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 55% alignment)."
             },
             "postReleaseReaction": {
               "available": true,
@@ -2566,9 +2566,9 @@
             ],
             "technicalAlignment": {
               "status": "ALIGNED",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 62485.97,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 78% alignment)."
+              "technicalBias": "Bearish",
+              "referencePrice": 60691.63,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Bearish at 49% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -2597,16 +2597,16 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.0978,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 89% alignment)."
+              "referencePrice": 1.0975,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 66% alignment)."
             },
             "postReleaseReaction": {
-              "available": true,
-              "referencePriceBefore": 1.11483,
-              "observedPriceAfter": 1.11483,
-              "pctMove": 0,
-              "directionConfirmed": "MIXED",
-              "timestamp": "2026-11-06T15:00:00.000Z"
+              "available": false,
+              "referencePriceBefore": null,
+              "observedPriceAfter": null,
+              "pctMove": null,
+              "directionConfirmed": "UNAVAILABLE",
+              "timestamp": null
             }
           },
           "GBPUSD": {
@@ -2627,16 +2627,16 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.3151,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 69% alignment)."
+              "referencePrice": 1.3108,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 58% alignment)."
             },
             "postReleaseReaction": {
-              "available": true,
-              "referencePriceBefore": 1.33602,
-              "observedPriceAfter": 1.33601,
-              "pctMove": -0.001,
-              "directionConfirmed": "MIXED",
-              "timestamp": "2026-11-06T15:00:00.000Z"
+              "available": false,
+              "referencePriceBefore": null,
+              "observedPriceAfter": null,
+              "pctMove": null,
+              "directionConfirmed": "UNAVAILABLE",
+              "timestamp": null
             }
           },
           "USDJPY": {
@@ -2657,16 +2657,16 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Bullish",
-              "referencePrice": 159.271,
-              "note": "Fundamental macro lean (BULLISH) aligns with daily technical structure (Bullish at 44% alignment)."
+              "referencePrice": 159.264,
+              "note": "Fundamental macro lean (BULLISH) aligns with daily technical structure (Bullish at 42% alignment)."
             },
             "postReleaseReaction": {
-              "available": true,
-              "referencePriceBefore": 158.422,
-              "observedPriceAfter": 158.24,
-              "pctMove": -0.115,
-              "directionConfirmed": "CONTRADICTED",
-              "timestamp": "2026-11-06T15:00:00.000Z"
+              "available": false,
+              "referencePriceBefore": null,
+              "observedPriceAfter": null,
+              "pctMove": null,
+              "directionConfirmed": "UNAVAILABLE",
+              "timestamp": null
             }
           },
           "US30": {
@@ -2686,9 +2686,9 @@
             ],
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 50198.17,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (65% alignment)."
+              "technicalBias": "Bearish",
+              "referencePrice": 50182.95,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Bearish (28% alignment)."
             },
             "postReleaseReaction": {
               "available": true,
@@ -2715,17 +2715,17 @@
             ],
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 81.89,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (65% alignment)."
+              "technicalBias": "Neutral",
+              "referencePrice": 84.91,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Neutral (0% alignment)."
             },
             "postReleaseReaction": {
-              "available": true,
-              "referencePriceBefore": 90.79,
-              "observedPriceAfter": 90.13,
-              "pctMove": -0.727,
-              "directionConfirmed": "MIXED",
-              "timestamp": "2026-11-06T15:00:00.000Z"
+              "available": false,
+              "referencePriceBefore": null,
+              "observedPriceAfter": null,
+              "pctMove": null,
+              "directionConfirmed": "UNAVAILABLE",
+              "timestamp": null
             }
           }
         },
@@ -2759,7 +2759,7 @@
           "summary": "Nonfarm payrolls increased by 165K in October 2026 per BLS CES0000000001 data. The unemployment rate declined to 4.1% from the prior 4.2%, alongside a participation rate of 61.9%. Average hourly earnings stood at $38.00, up 0.37% month-over-month and 3.12% year-over-year, with weekly hours at 34.4h."
         }
       },
-      "lastSyncedAt": "2026-11-18T23:10:24.889Z"
+      "lastSyncedAt": "2026-11-26T20:39:57.250Z"
     },
     "NFP_2026-11": {
       "id": "NFP_2026-11",
@@ -3012,7 +3012,7 @@
         }
       },
       "afterRelease": null,
-      "lastSyncedAt": "2026-11-18T23:10:25.169Z"
+      "lastSyncedAt": "2026-11-26T20:39:57.404Z"
     },
     "NFP_2026-12": {
       "id": "NFP_2026-12",
@@ -3265,7 +3265,7 @@
         }
       },
       "afterRelease": null,
-      "lastSyncedAt": "2026-11-18T23:10:25.368Z"
+      "lastSyncedAt": "2026-11-26T20:39:57.552Z"
     },
     "FOMC_2026-07-29": {
       "id": "FOMC_2026-07-29",
@@ -3522,7 +3522,7 @@
       },
       "afterRelease": {
         "stage": "AFTER_RELEASE",
-        "generatedAt": "2026-11-18T23:10:25.507Z",
+        "generatedAt": "2026-11-26T20:39:57.654Z",
         "headlineAssessment": "FOMC set target range at 3.50%–3.75% (unchanged) with NEUTRAL communication balance.",
         "policyImplication": "Review official FOMC statement & Chair Powell press conference transcript via the Federal Reserve source links.",
         "signalClassification": "NEUTRAL",
@@ -3555,8 +3555,8 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 3726.47,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (88% alignment)."
+              "referencePrice": 3567.29,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (71% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -3583,8 +3583,8 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 27116.26,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (63% alignment)."
+              "referencePrice": 26046.9,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (55% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -3610,9 +3610,9 @@
             ],
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 62485.97,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (78% alignment)."
+              "technicalBias": "Bearish",
+              "referencePrice": 60691.63,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Bearish (49% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -3639,8 +3639,8 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.0978,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (89% alignment)."
+              "referencePrice": 1.0975,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (66% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -3667,8 +3667,8 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.3151,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (69% alignment)."
+              "referencePrice": 1.3108,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (58% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -3695,8 +3695,8 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Bullish",
-              "referencePrice": 159.271,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Bullish (44% alignment)."
+              "referencePrice": 159.264,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Bullish (42% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -3722,9 +3722,9 @@
             ],
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 50198.17,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (65% alignment)."
+              "technicalBias": "Bearish",
+              "referencePrice": 50182.95,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Bearish (28% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -3750,9 +3750,9 @@
             ],
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 81.89,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (65% alignment)."
+              "technicalBias": "Neutral",
+              "referencePrice": 84.91,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Neutral (0% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -3798,7 +3798,7 @@
           "summary": "Following the July 2026 FOMC release, the Federal Funds Target Range was maintained at 3.50%–3.75%, representing a 0 bps change from the prior target range of 3.50%–3.75%. This decision reflects a policy hold that leaves the benchmark interest rate corridor completely unchanged relative to the preceding setting. With no adjustment implemented at the meeting, the prevailing monetary policy rate parameters remain intact."
         }
       },
-      "lastSyncedAt": "2026-11-18T23:10:25.507Z"
+      "lastSyncedAt": "2026-11-26T20:39:57.654Z"
     },
     "FOMC_2026-09-16": {
       "id": "FOMC_2026-09-16",
@@ -4082,7 +4082,7 @@
       },
       "afterRelease": {
         "stage": "AFTER_RELEASE",
-        "generatedAt": "2026-11-18T23:10:25.663Z",
+        "generatedAt": "2026-11-26T20:39:57.802Z",
         "headlineAssessment": "FOMC set target range at 3.75%–4.00% (+25 bps) with HAWKISH communication balance.",
         "policyImplication": "Review official FOMC statement & Chair Powell press conference transcript via the Federal Reserve source links.",
         "signalClassification": "HAWKISH",
@@ -4118,8 +4118,8 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 3726.47,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 88% alignment)."
+              "referencePrice": 3567.29,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 71% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -4149,8 +4149,8 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 27116.26,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 63% alignment)."
+              "referencePrice": 26046.9,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 55% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -4179,9 +4179,9 @@
             ],
             "technicalAlignment": {
               "status": "ALIGNED",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 62485.97,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 78% alignment)."
+              "technicalBias": "Bearish",
+              "referencePrice": 60691.63,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Bearish at 49% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -4211,8 +4211,8 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.0978,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 89% alignment)."
+              "referencePrice": 1.0975,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 66% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -4242,8 +4242,8 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.3151,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 69% alignment)."
+              "referencePrice": 1.3108,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 58% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -4273,8 +4273,8 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Bullish",
-              "referencePrice": 159.271,
-              "note": "Fundamental macro lean (BULLISH) aligns with daily technical structure (Bullish at 44% alignment)."
+              "referencePrice": 159.264,
+              "note": "Fundamental macro lean (BULLISH) aligns with daily technical structure (Bullish at 42% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -4303,9 +4303,9 @@
             ],
             "technicalAlignment": {
               "status": "ALIGNED",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 50198.17,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 65% alignment)."
+              "technicalBias": "Bearish",
+              "referencePrice": 50182.95,
+              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Bearish at 28% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -4332,10 +4332,10 @@
               "EIA crude inventory draw/build or geopolitical supply disruption dominating macro print"
             ],
             "technicalAlignment": {
-              "status": "ALIGNED",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 81.89,
-              "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 65% alignment)."
+              "status": "INSUFFICIENT_EVIDENCE",
+              "technicalBias": "Neutral",
+              "referencePrice": 84.91,
+              "note": "Fundamental assessment is BEARISH while daily technical structure is Neutral (0% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -4384,7 +4384,7 @@
           "summary": "At its September 2026 meeting, the FOMC raised the federal funds target range by 25 bps to 3.75%–4.00% from 3.50%–3.75% in support of its dual mandate, while continuing its policy of maintaining ample reserves in the banking system. The Committee assessed that economic activity is expanding at a solid pace, underpinned by resilient domestic spending, strong productivity growth, robust capital investment, job gains that have kept pace with the workforce, and an unemployment rate that has changed little. Alongside these conditions, the statement noted that uncertainty remains elevated owing in part to geopolitical developments, and the meeting included the Summary of Economic Projections (SEP / Dot Plot)."
         }
       },
-      "lastSyncedAt": "2026-11-18T23:10:25.663Z"
+      "lastSyncedAt": "2026-11-26T20:39:57.802Z"
     },
     "FOMC_2026-10-28": {
       "id": "FOMC_2026-10-28",
@@ -4659,7 +4659,7 @@
       },
       "afterRelease": {
         "stage": "AFTER_RELEASE",
-        "generatedAt": "2026-11-18T23:10:25.817Z",
+        "generatedAt": "2026-11-26T20:39:57.945Z",
         "headlineAssessment": "FOMC set target range at 3.75%–4.00% (unchanged) with NEUTRAL communication balance.",
         "policyImplication": "Statement wording changed across 5 paragraph(s) compared with the prior FOMC meeting.",
         "signalClassification": "NEUTRAL",
@@ -4701,8 +4701,8 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 3726.47,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (88% alignment)."
+              "referencePrice": 3567.29,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (71% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -4731,8 +4731,8 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 27116.26,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (63% alignment)."
+              "referencePrice": 26046.9,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (55% alignment)."
             },
             "postReleaseReaction": {
               "available": true,
@@ -4760,9 +4760,9 @@
             ],
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 62485.97,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (78% alignment)."
+              "technicalBias": "Bearish",
+              "referencePrice": 60691.63,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Bearish (49% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -4791,8 +4791,8 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.0978,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (89% alignment)."
+              "referencePrice": 1.0975,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (66% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -4821,8 +4821,8 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.3151,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (69% alignment)."
+              "referencePrice": 1.3108,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (58% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -4851,8 +4851,8 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Bullish",
-              "referencePrice": 159.271,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Bullish (44% alignment)."
+              "referencePrice": 159.264,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Bullish (42% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -4880,9 +4880,9 @@
             ],
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 50198.17,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (65% alignment)."
+              "technicalBias": "Bearish",
+              "referencePrice": 50182.95,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Bearish (28% alignment)."
             },
             "postReleaseReaction": {
               "available": true,
@@ -4910,9 +4910,9 @@
             ],
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
-              "technicalBias": "Strong Bearish",
-              "referencePrice": 81.89,
-              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (65% alignment)."
+              "technicalBias": "Neutral",
+              "referencePrice": 84.91,
+              "note": "Fundamental assessment is NEUTRAL while daily technical structure is Neutral (0% alignment)."
             },
             "postReleaseReaction": {
               "available": false,
@@ -4960,7 +4960,7 @@
           "summary": "The FOMC maintained the federal funds target range at 3.75%–4.00% (0 bps change from the prior 3.75%–4.00% range) in October 2026 in support of its dual mandate, while continuing its policy of maintaining ample reserves in the banking system. The Committee observed that economic activity is expanding at a strong pace, supported by resilient domestic spending, strong productivity growth, and robust capital investment despite elevated uncertainty linked in part to geopolitical developments. On the labor market, the statement noted that job gains have kept pace with the workforce and the unemployment rate has changed little."
         }
       },
-      "lastSyncedAt": "2026-11-18T23:10:25.817Z"
+      "lastSyncedAt": "2026-11-26T20:39:57.945Z"
     },
     "FOMC_2026-12-09": {
       "id": "FOMC_2026-12-09",
@@ -5192,7 +5192,7 @@
         }
       },
       "afterRelease": null,
-      "lastSyncedAt": "2026-11-18T23:10:25.969Z"
+      "lastSyncedAt": "2026-11-26T20:39:58.077Z"
     }
   },
   "blsSnapshotHistory": {
@@ -5541,6 +5541,86 @@
   },
   "syncLogs": [
     {
+      "id": "fsync_1795725597651_b11lp",
+      "sourceName": "Federal Reserve FOMC",
+      "eventType": "FOMC",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T20:39:57.651Z"
+    },
+    {
+      "id": "fsync_1795725597247_nimzl",
+      "sourceName": "BLS NFP Schedule",
+      "eventType": "NFP",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T20:39:57.247Z"
+    },
+    {
+      "id": "fsync_1795725596726_a1nea",
+      "sourceName": "BLS PPI Schedule",
+      "eventType": "PPI",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T20:39:56.726Z"
+    },
+    {
+      "id": "fsync_1795725594303_mohcw",
+      "sourceName": "BLS CPI Schedule",
+      "eventType": "CPI",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T20:39:54.303Z"
+    },
+    {
+      "id": "fsync_1795725594296_vcckt",
+      "sourceName": "BLS Public API v2",
+      "eventType": "ALL",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T20:39:54.296Z"
+    },
+    {
+      "id": "fsync_1795725255364_1p6ts",
+      "sourceName": "Federal Reserve FOMC",
+      "eventType": "FOMC",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T20:34:15.364Z"
+    },
+    {
+      "id": "fsync_1795725254910_12lwz",
+      "sourceName": "BLS NFP Schedule",
+      "eventType": "NFP",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T20:34:14.910Z"
+    },
+    {
+      "id": "fsync_1795725254456_pq06o",
+      "sourceName": "BLS PPI Schedule",
+      "eventType": "PPI",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T20:34:14.456Z"
+    },
+    {
+      "id": "fsync_1795725253765_hl8m5",
+      "sourceName": "BLS CPI Schedule",
+      "eventType": "CPI",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T20:34:13.765Z"
+    },
+    {
+      "id": "fsync_1795725253755_ay2ni",
+      "sourceName": "BLS Public API v2",
+      "eventType": "ALL",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T20:34:13.755Z"
+    },
+    {
       "id": "fsync_1795043425506_6qawv",
       "sourceName": "Federal Reserve FOMC",
       "eventType": "FOMC",
@@ -5661,5 +5741,5 @@
       "executedAt": "2026-11-15T09:00:51.587Z"
     }
   ],
-  "lastFullSyncAt": "2026-11-18T23:10:26.170Z"
+  "lastFullSyncAt": "2026-11-26T20:39:58.150Z"
 }

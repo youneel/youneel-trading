@@ -176,6 +176,7 @@ export interface Translations {
   todayNyTag: string;
   archivedTag: string;
   checkIntradayBtn: string;
+  recalculateBiasBtn: string;
   schedulerBtn: string;
   chartTerminalBtn: string;
   schedulerAuditTitle: string;
@@ -193,6 +194,7 @@ export interface Translations {
   dataQualityPrefix: string;
   snapshotPricePrefix: string;
   livePrefix: string;
+  quoteSourcePrefix: string;
   bullishScoreLabel: string;
   bearishScoreLabel: string;
   alignmentScoreLabel: string;
@@ -932,6 +934,7 @@ export const translations: Record<Language, Translations> = {
     todayNyTag: '(Today NY)',
     archivedTag: '(Archived)',
     checkIntradayBtn: 'Check Intraday Validity',
+    recalculateBiasBtn: 'Recalculate Live',
     schedulerBtn: 'Scheduler',
     chartTerminalBtn: 'Chart Terminal',
     schedulerAuditTitle: 'Server Scheduler Audit — NY Market Date',
@@ -949,6 +952,7 @@ export const translations: Record<Language, Translations> = {
     dataQualityPrefix: 'Data:',
     snapshotPricePrefix: 'Snapshot Price:',
     livePrefix: 'Live:',
+    quoteSourcePrefix: 'Feed:',
     bullishScoreLabel: 'Bullish Score',
     bearishScoreLabel: 'Bearish Score',
     alignmentScoreLabel: 'Alignment',
@@ -1680,6 +1684,7 @@ export const translations: Record<Language, Translations> = {
     todayNyTag: '(اليوم نيويورك)',
     archivedTag: '(أرشيف)',
     checkIntradayBtn: 'تحديث الحالة اللحظية',
+    recalculateBiasBtn: 'إعادة الحساب الحي',
     schedulerBtn: 'حالة المجدول',
     chartTerminalBtn: 'منصة التداول',
     schedulerAuditTitle: 'تدقيق المجدول الخلفي — تاريخ جلسة نيويورك',
@@ -1697,6 +1702,7 @@ export const translations: Record<Language, Translations> = {
     dataQualityPrefix: 'جودة البيانات:',
     snapshotPricePrefix: 'سعر اللقطة:',
     livePrefix: 'الحي:',
+    quoteSourcePrefix: 'المصدر:',
     bullishScoreLabel: 'نقاط الصعود',
     bearishScoreLabel: 'نقاط الهبوط',
     alignmentScoreLabel: 'التوافق الاتجاهي',

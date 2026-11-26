@@ -39,6 +39,7 @@ interface HomeAnalysisSummary {
   bias: 'Bullish' | 'Bearish' | 'Neutral' | string;
   directionalAlignmentPct?: number;
   referencePrice?: number;
+  livePrice?: number;
 }
 
 interface HomeNewsHeadline {
@@ -95,6 +96,7 @@ const HomePageInner: React.FC<HomePageProps> = ({
                   ? item.directionalAlignmentScore
                   : item.directionalAlignmentPct,
               referencePrice: item.referencePrice,
+              livePrice: item.livePrice,
             }));
           setAnalysisSummaries(normalized);
         }
@@ -287,7 +289,15 @@ const HomePageInner: React.FC<HomePageProps> = ({
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-[11px] text-zinc-500 font-mono" dir="ltr">
-                  <span>{item.referencePrice ? formatQuotePrice(item.referencePrice, item.symbol) : '—'}</span>
+                  <span>
+                    {quotes[item.symbol]?.price
+                      ? formatQuotePrice(quotes[item.symbol].price, item.symbol)
+                      : item.livePrice
+                      ? formatQuotePrice(item.livePrice, item.symbol)
+                      : item.referencePrice
+                      ? formatQuotePrice(item.referencePrice, item.symbol)
+                      : '—'}
+                  </span>
                   {typeof item.directionalAlignmentPct === 'number' && (
                     <span>{item.directionalAlignmentPct}%</span>
                   )}

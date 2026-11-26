@@ -15,7 +15,12 @@ import {
   evaluateIntradayValidity,
   getMarketTradingDateNY,
 } from '../src/lib/biasEngine.js';
-import { getMultiTimeframeCandles, getVerifiedMarketData, getVerifiedQuote } from './marketData.js';
+import {
+  getMultiTimeframeCandles,
+  getVerifiedMarketData,
+  getVerifiedQuote,
+  VerifiedQuote,
+} from './marketData.js';
 import { fetchVerifiedTodayNews } from './newsService.js';
 import { getAdminClient } from './supabaseAdmin.js';
 
@@ -127,7 +132,7 @@ function recordJobLog(entry: Omit<SchedulerJobLog, 'id' | 'executedAt'>) {
   }
 }
 
-async function persistSnapshotToSupabase(snapshot: DailyAnalysisSnapshot) {
+async function persistSnapshotToSupabase(snapshot: DailyAnalysisSnapshot, allowOverwrite = false) {
   const admin = getAdminClient();
   if (!admin) return;
   try {
@@ -145,7 +150,7 @@ async function persistSnapshotToSupabase(snapshot: DailyAnalysisSnapshot) {
         data_quality_status: snapshot.dataQuality.status,
         payload: snapshot,
       },
-      { onConflict: 'symbol,trading_date', ignoreDuplicates: true }
+      { onConflict: 'symbol,trading_date', ignoreDuplicates: !allowOverwrite }
     );
   } catch {
     // Table may not be migrated yet; local durable store remains authoritative
@@ -390,41 +395,75 @@ function matchRelevantNews(symbol: SupportedSymbol, allNews: any[]): {
 // PUBLIC SERVICE FUNCTIONS
 // ============================================================================
 
+const TODAY_SNAPSHOT_MAX_AGE_MS = 30 * 60 * 1000;
+
+function hasInvertedScenarioTargets(snapshot: DailyAnalysisSnapshot): boolean {
+  const ref = snapshot.referencePrice;
+  if (!Number.isFinite(ref) || ref <= 0) return false;
+  const bullTargets = snapshot.bullishScenario?.targets || [];
+  const bearTargets = snapshot.bearishScenario?.targets || [];
+  if (bullTargets.some((t) => Number.isFinite(t) && t <= ref)) return true;
+  if (bearTargets.some((t) => Number.isFinite(t) && t >= ref)) return true;
+  return false;
+}
+
+function shouldRefreshTodaySnapshot(snapshot: DailyAnalysisSnapshot): boolean {
+  if (hasInvertedScenarioTargets(snapshot)) return true;
+  const ageMs = Date.now() - new Date(snapshot.analysisTimestamp).getTime();
+  if (!Number.isFinite(ageMs)) return true;
+  if (snapshot.dailyBias === 'INSUFFICIENT DATA' && ageMs > 3 * 60 * 1000) return true;
+  return ageMs > TODAY_SNAPSHOT_MAX_AGE_MS;
+}
+
 /**
- * Ensures an immutable daily snapshot exists for (symbol, today).
- * Never overwrites an existing daily snapshot for that trading date!
+ * Ensures a daily snapshot exists for (symbol, todayNY).
+ * Never mutates archived historical trading dates (tradingDate < todayNY).
+ * Refreshes today's live session snapshot when explicitly forced, stale (>30m),
+ * or containing invalid/inverted scenario targets.
  */
-export async function ensureDailySnapshot(symbol: SupportedSymbol): Promise<DailyAnalysisSnapshot> {
+export async function ensureDailySnapshot(
+  symbol: SupportedSymbol,
+  options?: { forceRefresh?: boolean }
+): Promise<DailyAnalysisSnapshot> {
   const todayNY = getMarketTradingDateNY();
   const key = `${symbol}_${todayNY}`;
+  const forceRefresh = Boolean(options?.forceRefresh);
 
-  // 1. Check in-memory/local durable store first (strictly immutable once created)
-  if (store.snapshots[key]) {
-    return store.snapshots[key];
-  }
+  // 1. Check in-memory/local durable store first
+  let existing = store.snapshots[key];
 
-  // 2. Check Supabase if configured & migrated (in case container restarted without local disk)
-  const admin = getAdminClient();
-  if (admin) {
-    try {
-      const { data } = await admin
-        .from('daily_market_analyses')
-        .select('payload')
-        .eq('symbol', symbol)
-        .eq('trading_date', todayNY)
-        .maybeSingle();
-      if (data?.payload) {
-        store.snapshots[key] = data.payload as DailyAnalysisSnapshot;
-        saveStore();
-        return store.snapshots[key];
+  // 2. Check Supabase if missing locally (cold start)
+  if (!existing) {
+    const admin = getAdminClient();
+    if (admin) {
+      try {
+        const { data } = await admin
+          .from('daily_market_analyses')
+          .select('payload')
+          .eq('symbol', symbol)
+          .eq('trading_date', todayNY)
+          .maybeSingle();
+        if (data?.payload) {
+          existing = data.payload as DailyAnalysisSnapshot;
+          store.snapshots[key] = existing;
+          saveStore();
+        }
+      } catch {
+        // ignore if table missing
       }
-    } catch {
-      // ignore if table missing
     }
   }
 
-  // 3. Deduplicate concurrent creation requests
-  if (inFlightSnapshots.has(key)) {
+  if (existing && !forceRefresh && !shouldRefreshTodaySnapshot(existing)) {
+    return existing;
+  }
+
+  // 3. Deduplicate concurrent creation/refresh requests
+  const flightKey = forceRefresh ? `${key}_force` : key;
+  if (inFlightSnapshots.has(flightKey)) {
+    return inFlightSnapshots.get(flightKey)!;
+  }
+  if (!forceRefresh && inFlightSnapshots.has(key)) {
     return inFlightSnapshots.get(key)!;
   }
 
@@ -458,14 +497,11 @@ export async function ensureDailySnapshot(symbol: SupportedSymbol): Promise<Dail
 
         const enriched = await enrichWithGeminiExplanation(deterministic);
 
-        // Double-check nobody else wrote it while awaiting network
-        if (!store.snapshots[key]) {
-          store.snapshots[key] = enriched;
-          saveStore();
-          await persistSnapshotToSupabase(enriched);
-        }
+        store.snapshots[key] = enriched;
+        saveStore();
+        await persistSnapshotToSupabase(enriched, Boolean(existing));
 
-        // Create initial intraday checkpoint
+        // Create/refresh live intraday checkpoint
         await createOrRefreshIntradayUpdate(symbol, store.snapshots[key]);
 
         recordJobLog({
@@ -488,9 +524,14 @@ export async function ensureDailySnapshot(symbol: SupportedSymbol): Promise<Dail
             attempts: attempt,
             error: err?.message || 'Temporary provider failure',
           });
-          await new Promise((r) => setTimeout(r, 1500));
+          await new Promise((r) => setTimeout(r, 1200));
         }
       }
+    }
+
+    // If an auto-refresh failed temporarily, fall back to existing snapshot rather than failing the page
+    if (existing && !forceRefresh) {
+      return existing;
     }
 
     recordJobLog({
@@ -504,21 +545,22 @@ export async function ensureDailySnapshot(symbol: SupportedSymbol): Promise<Dail
 
     throw lastErr || new Error(`Failed to generate daily snapshot for ${symbol}`);
   })().finally(() => {
-    inFlightSnapshots.delete(key);
+    inFlightSnapshots.delete(flightKey);
   });
 
-  inFlightSnapshots.set(key, jobPromise);
+  inFlightSnapshots.set(flightKey, jobPromise);
   return jobPromise;
 }
 
 /**
- * Evaluates current live price & H1/M15 structure against today's immutable snapshot
- * and appends an IntradayUpdateRecord separately when price moves or on refresh.
+ * Evaluates current live price & H1/M15 structure against today's snapshot.
+ * Keeps the top intraday checkpoint [0] always synchronized with the latest live quote,
+ * while appending separate historical audit rows at most every 10 minutes (or on status change).
  */
 export async function createOrRefreshIntradayUpdate(
   symbol: SupportedSymbol,
   snapshot?: DailyAnalysisSnapshot
-): Promise<IntradayUpdateRecord | null> {
+): Promise<{ update: IntradayUpdateRecord; quote: VerifiedQuote } | null> {
   const todayNY = getMarketTradingDateNY();
   const snap = snapshot || store.snapshots[`${symbol}_${todayNY}`];
   if (!snap) return null;
@@ -540,10 +582,9 @@ export async function createOrRefreshIntradayUpdate(
       m15Analysis,
     });
 
-    const list = store.intradayUpdates[snap.id] || [];
+    const list = store.intradayUpdates[snap.id] ? [...store.intradayUpdates[snap.id]] : [];
     const last = list[0];
 
-    // Append only if first update, validity status changed, or >10 mins elapsed & price moved
     const elapsedMs = last ? Date.now() - new Date(last.timestamp).getTime() : Infinity;
     const priceChanged = !last || last.currentPrice !== update.currentPrice;
     const statusChanged = !last || last.validityStatus !== update.validityStatus;
@@ -553,9 +594,14 @@ export async function createOrRefreshIntradayUpdate(
       store.intradayUpdates[snap.id] = list.slice(0, 48);
       saveStore();
       await persistIntradayToSupabase(update);
+    } else if (priceChanged) {
+      // Update top live reading in-place so consumers always receive current live price
+      list[0] = update;
+      store.intradayUpdates[snap.id] = list;
+      saveStore();
     }
 
-    return update;
+    return { update, quote };
   } catch (err: any) {
     recordJobLog({
       jobType: 'intraday_update',
@@ -666,17 +712,21 @@ export async function evaluateHistoricalOutcome(
 export async function getDailyAnalysisView(symbol: SupportedSymbol, requestedDate?: string): Promise<{
   snapshot: DailyAnalysisSnapshot;
   intradayUpdates: IntradayUpdateRecord[];
+  liveQuote: VerifiedQuote | null;
   availableDates: string[];
   historicalOutcome: HistoricalOutcomeEvaluation;
   isPresentDay: boolean;
 }> {
   const todayNY = getMarketTradingDateNY();
   const targetDate = requestedDate || todayNY;
+  const isRequestedToday = targetDate === todayNY;
 
   let snapshot: DailyAnalysisSnapshot | undefined = store.snapshots[`${symbol}_${targetDate}`];
 
-  if (!snapshot && targetDate === todayNY) {
-    snapshot = await ensureDailySnapshot(symbol);
+  if (isRequestedToday) {
+    if (!snapshot || shouldRefreshTodaySnapshot(snapshot)) {
+      snapshot = await ensureDailySnapshot(symbol);
+    }
   } else if (!snapshot) {
     // Check Supabase for historical date
     const admin = getAdminClient();
@@ -715,7 +765,7 @@ export async function getDailyAnalysisView(symbol: SupportedSymbol, requestedDat
     const lastAttempt = aiRetryLastAttempt.get(cacheKey) || 0;
     if (Date.now() - lastAttempt > AI_RETRY_COOLDOWN_MS) {
       aiRetryLastAttempt.set(cacheKey, Date.now());
-      // Run AI narrative enrichment asynchronously so GET /api/analysis/daily responds in <15ms
+      // Run AI narrative enrichment asynchronously so GET /api/analysis/daily responds quickly
       const snapshotForAi = snapshot;
       void enrichWithGeminiExplanation(snapshotForAi).then((withAi) => {
         if (withAi.aiAnalyst.used && store.snapshots[cacheKey]) {
@@ -726,12 +776,20 @@ export async function getDailyAnalysisView(symbol: SupportedSymbol, requestedDat
     }
   }
 
-  let intradayUpdates = store.intradayUpdates[snapshot.id] || [];
+  let intradayUpdates = store.intradayUpdates[snapshot.id] ? [...store.intradayUpdates[snapshot.id]] : [];
+  let liveQuote: VerifiedQuote | null = null;
 
   if (isPresentDay) {
-    const latestIntraday = await createOrRefreshIntradayUpdate(symbol, snapshot);
-    if (latestIntraday) {
-      intradayUpdates = store.intradayUpdates[snapshot.id] || [latestIntraday];
+    const intradayResult = await createOrRefreshIntradayUpdate(symbol, snapshot);
+    if (intradayResult) {
+      liveQuote = intradayResult.quote;
+      const stored = store.intradayUpdates[snapshot.id] || [];
+      intradayUpdates = stored.length > 0 ? stored : [intradayResult.update];
+      if (intradayUpdates[0]?.currentPrice !== intradayResult.update.currentPrice) {
+        intradayUpdates = [intradayResult.update, ...intradayUpdates];
+      }
+    } else {
+      liveQuote = await getVerifiedQuote(symbol).catch(() => null);
     }
   }
 
@@ -748,6 +806,7 @@ export async function getDailyAnalysisView(symbol: SupportedSymbol, requestedDat
   return {
     snapshot,
     intradayUpdates,
+    liveQuote,
     availableDates,
     historicalOutcome,
     isPresentDay,
@@ -763,6 +822,7 @@ export function getAllTodaySummaries(): Record<
     directionalAlignmentScore: number;
     validityStatus: string;
     referencePrice: number;
+    livePrice?: number;
     analysisTimestamp: string;
   }
 > {
@@ -780,11 +840,57 @@ export function getAllTodaySummaries(): Record<
         directionalAlignmentScore: snap.directionalAlignmentScore,
         validityStatus: updates[0]?.validityStatus || 'VALID',
         referencePrice: snap.referencePrice,
+        livePrice: updates[0]?.currentPrice ?? snap.referencePrice,
         analysisTimestamp: snap.analysisTimestamp,
       };
     }
   }
   return result;
+}
+
+export async function getAllTodaySummariesAsync(): Promise<
+  Record<
+    string,
+    {
+      symbol: SupportedSymbol;
+      tradingDate: string;
+      dailyBias: string;
+      directionalAlignmentScore: number;
+      validityStatus: string;
+      referencePrice: number;
+      livePrice?: number;
+      analysisTimestamp: string;
+    }
+  >
+> {
+  const todayNY = getMarketTradingDateNY();
+  const missingSymbols = ALL_SUPPORTED_SYMBOLS.filter((sym) => !store.snapshots[`${sym}_${todayNY}`]);
+
+  if (missingSymbols.length > 0) {
+    const admin = getAdminClient();
+    if (admin) {
+      try {
+        const { data } = await admin
+          .from('daily_market_analyses')
+          .select('symbol, payload')
+          .eq('trading_date', todayNY);
+        if (Array.isArray(data)) {
+          let hydrated = false;
+          for (const row of data) {
+            if (row?.symbol && row?.payload && !store.snapshots[`${row.symbol}_${todayNY}`]) {
+              store.snapshots[`${row.symbol}_${todayNY}`] = row.payload as DailyAnalysisSnapshot;
+              hydrated = true;
+            }
+          }
+          if (hydrated) saveStore();
+        }
+      } catch {
+        // ignore if table missing
+      }
+    }
+  }
+
+  return getAllTodaySummaries();
 }
 
 export function getSchedulerStatus() {

@@ -21,7 +21,7 @@ import {
 import {
   ensureDailySnapshot,
   getDailyAnalysisView,
-  getAllTodaySummaries,
+  getAllTodaySummariesAsync,
   getSchedulerStatus,
   createOrRefreshIntradayUpdate,
   startDailyAnalysisScheduler,
@@ -202,9 +202,9 @@ app.get('/api/market-data', async (req: Request, res: Response) => {
 // ============================================================================
 // 1B. PROFESSIONAL DAILY MARKET BIAS & ARCHIVE ENDPOINTS
 // ============================================================================
-app.get('/api/analysis/summaries', (_req: Request, res: Response) => {
+app.get('/api/analysis/summaries', async (_req: Request, res: Response) => {
   res.json({
-    summaries: getAllTodaySummaries(),
+    summaries: await getAllTodaySummariesAsync(),
     scheduler: getSchedulerStatus(),
   });
 });
@@ -212,6 +212,7 @@ app.get('/api/analysis/summaries', (_req: Request, res: Response) => {
 app.get('/api/analysis/daily', async (req: Request, res: Response) => {
   const rawSym = normalizeSymbolParam(req.query.symbol || 'XAUUSD');
   const requestedDate = req.query.date ? String(req.query.date).slice(0, 10) : undefined;
+  const forceRefresh = req.query.refresh === '1' || req.query.refresh === 'true';
 
   if (!isSupportedSymbol(rawSym)) {
     res.status(400).json({ error: `Unsupported symbol. Supported: ${SUPPORTED_SYMBOLS.join(', ')}` });
@@ -219,6 +220,9 @@ app.get('/api/analysis/daily', async (req: Request, res: Response) => {
   }
 
   try {
+    if (forceRefresh && !requestedDate) {
+      await ensureDailySnapshot(rawSym, { forceRefresh: true });
+    }
     const view = await getDailyAnalysisView(rawSym, requestedDate);
     res.json(view);
   } catch (err: any) {
@@ -230,16 +234,17 @@ app.get('/api/analysis/daily', async (req: Request, res: Response) => {
 
 app.post('/api/analysis/intraday-refresh', async (req: Request, res: Response) => {
   const rawSym = normalizeSymbolParam(req.body?.symbol || req.query.symbol || 'XAUUSD');
+  const recompute = Boolean(req.body?.recompute || req.query.recompute === '1');
   if (!isSupportedSymbol(rawSym)) {
     res.status(400).json({ error: 'Unsupported symbol' });
     return;
   }
 
   try {
-    const snap = await ensureDailySnapshot(rawSym);
-    const latestUpdate = await createOrRefreshIntradayUpdate(rawSym, snap);
+    const snap = await ensureDailySnapshot(rawSym, { forceRefresh: recompute });
+    const latestResult = await createOrRefreshIntradayUpdate(rawSym, snap);
     const view = await getDailyAnalysisView(rawSym, snap.tradingDate);
-    res.json({ ...view, latestUpdate });
+    res.json({ ...view, latestUpdate: latestResult?.update ?? null });
   } catch (err: any) {
     res.status(503).json({ error: err?.message || 'Unable to evaluate intraday update' });
   }
@@ -2302,7 +2307,7 @@ app.get('/api/owner/overview', async (req: Request, res: Response) => {
       giveawaysParticipants: typeof participantsRes.count === 'number' ? participantsRes.count : 0,
       competitionsPublished: competitions.filter((c: any) => c.is_published).length,
       competitionsPending: competitions.filter((c: any) => c.review_status === 'pending_review').length,
-      dailyAnalysesToday: getAllTodaySummaries().length,
+      dailyAnalysesToday: Object.keys(await getAllTodaySummariesAsync()).length,
       contactInquiries: inquiriesRes.error ? recentContactInquiries.length : dbInquiries.length,
     },
     health: {

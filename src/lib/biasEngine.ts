@@ -502,33 +502,53 @@ export function computeDailyMarketAnalysis(params: {
     };
   });
 
-  // Aggregate Liquidity, Important Zones & Key Levels from D1, H4, H1
+  // Aggregate Liquidity, Important Zones & Key Levels from D1, H4, H1 anchored to activePrice
   const sourceResults = [d1, h4, h1].filter((x): x is TimeframeAnalysisResult => Boolean(x?.sufficient));
+  const activePrice = referencePrice || d1?.latestPrice || h4?.latestPrice || h1?.latestPrice || 0;
+  const minClusterGap = activePrice > 0 ? activePrice * 0.0005 : 0;
 
-  const buySide = sourceResults
-    .flatMap((r) => r.liquidityPools.filter((l) => l.kind === 'BSL' || l.kind === 'EQH'))
-    .sort((a, b) => a.price - b.price)
-    .slice(0, 6);
+  const dedupeAsc = <T extends { price: number }>(items: T[]): T[] => {
+    const out: T[] = [];
+    for (const item of items) {
+      if (!out.some((prev) => Math.abs(item.price - prev.price) <= minClusterGap)) {
+        out.push(item);
+      }
+    }
+    return out;
+  };
 
-  const sellSide = sourceResults
-    .flatMap((r) => r.liquidityPools.filter((l) => l.kind === 'SSL' || l.kind === 'EQL'))
-    .sort((a, b) => b.price - a.price)
-    .slice(0, 6);
+  const buySide = dedupeAsc(
+    sourceResults
+      .flatMap((r) => r.liquidityPools.filter((l) => l.kind === 'BSL' || l.kind === 'EQH'))
+      .filter((l) => activePrice <= 0 || l.price > activePrice)
+      .sort((a, b) => a.price - b.price)
+  ).slice(0, 6);
+
+  const sellSide = dedupeAsc(
+    sourceResults
+      .flatMap((r) => r.liquidityPools.filter((l) => l.kind === 'SSL' || l.kind === 'EQL'))
+      .filter((l) => activePrice <= 0 || l.price < activePrice)
+      .sort((a, b) => b.price - a.price)
+  ).slice(0, 6);
 
   const recentSweeps = sourceResults
     .flatMap((r) => r.liquiditySweeps)
     .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
     .slice(0, 6);
 
-  const supports = sourceResults
-    .flatMap((r) => r.supports)
-    .sort((a, b) => b.price - a.price)
-    .slice(0, 4);
+  const supports = dedupeAsc(
+    sourceResults
+      .flatMap((r) => r.supports)
+      .filter((s) => activePrice <= 0 || s.price < activePrice)
+      .sort((a, b) => b.price - a.price)
+  ).slice(0, 4);
 
-  const resistances = sourceResults
-    .flatMap((r) => r.resistances)
-    .sort((a, b) => a.price - b.price)
-    .slice(0, 4);
+  const resistances = dedupeAsc(
+    sourceResults
+      .flatMap((r) => r.resistances)
+      .filter((r) => activePrice <= 0 || r.price > activePrice)
+      .sort((a, b) => a.price - b.price)
+  ).slice(0, 4);
 
   const orderBlocks = sourceResults
     .flatMap((r) => r.orderBlocks)
@@ -604,32 +624,62 @@ export function computeDailyMarketAnalysis(params: {
     })),
   ];
 
-  // Primary Anchor Levels for Scenarios & Invalidation
-  const activePrice = referencePrice || d1?.latestPrice || h4?.latestPrice || h1?.latestPrice || 0;
-  const nearRes = resistances[0]?.price ?? buySide[0]?.price ?? roundPrice(activePrice * 1.01, symbol);
-  const farRes = buySide[1]?.price ?? resistances[1]?.price ?? roundPrice(activePrice * 1.022, symbol);
-  const nearSup = supports[0]?.price ?? sellSide[0]?.price ?? roundPrice(activePrice * 0.99, symbol);
-  const farSup = sellSide[1]?.price ?? supports[1]?.price ?? roundPrice(activePrice * 0.978, symbol);
+  // Primary Anchor Levels for Scenarios & Invalidation (strictly directional relative to activePrice)
+  const atrRef = d1?.indicators.atr14 ?? h4?.indicators.atr14 ?? h1?.indicators.atr14 ?? roundPrice(activePrice * 0.01, symbol);
+  const upsideCandidates = Array.from(
+    new Set(
+      [...resistances.map((r) => r.price), ...buySide.map((b) => b.price)]
+        .filter((p) => Number.isFinite(p) && p > activePrice)
+        .sort((a, b) => a - b)
+    )
+  ).filter((p, idx, arr) => idx === 0 || p - arr[idx - 1] > minClusterGap);
 
-  const bullOB = [...orderBlocks].reverse().find((o) => o.direction === 'bullish');
-  const bearOB = [...orderBlocks].reverse().find((o) => o.direction === 'bearish');
+  const downsideCandidates = Array.from(
+    new Set(
+      [...supports.map((s) => s.price), ...sellSide.map((s) => s.price)]
+        .filter((p) => Number.isFinite(p) && p > 0 && p < activePrice)
+        .sort((a, b) => b - a)
+    )
+  ).filter((p, idx, arr) => idx === 0 || arr[idx - 1] - p > minClusterGap);
+
+  const nearRes = upsideCandidates[0] ?? roundPrice(activePrice + atrRef * 0.65, symbol);
+  const farResCandidate = upsideCandidates[1] ?? roundPrice(Math.max(nearRes, activePrice) + atrRef * 0.85, symbol);
+  const farRes = farResCandidate > nearRes ? farResCandidate : roundPrice(nearRes + atrRef * 0.75, symbol);
+
+  const nearSup = downsideCandidates[0] ?? roundPrice(Math.max(0.0001, activePrice - atrRef * 0.65), symbol);
+  const farSupCandidate = downsideCandidates[1] ?? roundPrice(Math.max(0.0001, Math.min(nearSup, activePrice) - atrRef * 0.85), symbol);
+  const farSup =
+    farSupCandidate < nearSup
+      ? farSupCandidate
+      : roundPrice(Math.max(0.0001, nearSup - atrRef * 0.75), symbol);
+
+  const bullOB = [...orderBlocks]
+    .reverse()
+    .find((o) => o.direction === 'bullish' && (activePrice <= 0 || o.low < activePrice));
+  const bearOB = [...orderBlocks]
+    .reverse()
+    .find((o) => o.direction === 'bearish' && (activePrice <= 0 || o.high > activePrice));
 
   const bullishTriggerLevel =
     dailyBias === 'Bearish' || dailyBias === 'Strong Bearish'
       ? nearRes
-      : bullOB?.high ?? nearSup;
+      : bullOB && bullOB.high < activePrice
+      ? bullOB.high
+      : nearSup;
 
   const bearishTriggerLevel =
     dailyBias === 'Bullish' || dailyBias === 'Strong Bullish'
       ? nearSup
-      : bearOB?.low ?? nearRes;
+      : bearOB && bearOB.low > activePrice
+      ? bearOB.low
+      : nearRes;
 
   const bullishScenario = {
     trigger:
       dailyBias === 'Bullish' || dailyBias === 'Strong Bullish'
         ? `Hold above ${nearSup.toFixed(dec)} demand / confirm 1H BOS above ${nearRes.toFixed(dec)}`
         : `Reclaim and close H4 candle above ${bullishTriggerLevel.toFixed(dec)} to trigger bullish CHoCH`,
-    targets: [nearRes, farRes].filter((v) => v > 0),
+    targets: [nearRes, farRes].filter((v) => v > activePrice),
     rationale: `Requires buyer defense of ${nearSup.toFixed(dec)} (${supports[0]?.timeframe ?? 'H4'}) and expansion toward resting BSL at ${farRes.toFixed(dec)}.`,
   };
 
@@ -638,7 +688,7 @@ export function computeDailyMarketAnalysis(params: {
       dailyBias === 'Bearish' || dailyBias === 'Strong Bearish'
         ? `Reject below ${nearRes.toFixed(dec)} supply / confirm 1H breakdown below ${nearSup.toFixed(dec)}`
         : `Break and close H4 candle below ${bearishTriggerLevel.toFixed(dec)} to shift H4 structure bearish`,
-    targets: [nearSup, farSup].filter((v) => v > 0),
+    targets: [nearSup, farSup].filter((v) => v > 0 && v < activePrice),
     rationale: `Requires seller defense at ${nearRes.toFixed(dec)} and liquidity draw into SSL at ${farSup.toFixed(dec)}.`,
   };
 
@@ -648,11 +698,11 @@ export function computeDailyMarketAnalysis(params: {
   let invRule = '';
 
   if (dailyBias === 'Bullish' || dailyBias === 'Strong Bullish') {
-    primaryInvalidationPrice = bullOB?.low ?? nearSup;
+    primaryInvalidationPrice = bullOB && bullOB.low < activePrice ? bullOB.low : nearSup;
     invDirection = 'below';
     invRule = `H4 or D1 candle close below ${primaryInvalidationPrice.toFixed(dec)} invalidates the bullish structural bias.`;
   } else if (dailyBias === 'Bearish' || dailyBias === 'Strong Bearish') {
-    primaryInvalidationPrice = bearOB?.high ?? nearRes;
+    primaryInvalidationPrice = bearOB && bearOB.high > activePrice ? bearOB.high : nearRes;
     invDirection = 'above';
     invRule = `H4 or D1 candle close above ${primaryInvalidationPrice.toFixed(dec)} invalidates the bearish structural bias.`;
   } else {
