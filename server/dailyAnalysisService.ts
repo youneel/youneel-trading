@@ -1,6 +1,12 @@
 import fs from 'fs';
 import path from 'path';
-import { GoogleGenAI, Type } from '@google/genai';
+import { Type } from '@google/genai';
+import {
+  getGeminiClient,
+  isGeminiConfigured,
+  isGeminiQuotaCoolingDown,
+  classifyAndRecordGeminiError,
+} from './geminiClient.js';
 import {
   ALL_SUPPORTED_SYMBOLS,
   INSTRUMENT_SPECS,
@@ -180,7 +186,8 @@ async function persistIntradayToSupabase(update: IntradayUpdateRecord) {
 // GEMINI INTERPRETATION LAYER (STRICTLY EXPLANATION ONLY — NEVER CHANGES FACTS)
 // ============================================================================
 async function enrichWithGeminiExplanation(
-  snapshot: DailyAnalysisSnapshot
+  snapshot: DailyAnalysisSnapshot,
+  priorSnapshot?: DailyAnalysisSnapshot
 ): Promise<DailyAnalysisSnapshot> {
   if (snapshot.dailyBias === 'INSUFFICIENT DATA') {
     return {
@@ -193,8 +200,16 @@ async function enrichWithGeminiExplanation(
     };
   }
 
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+  // Reuse prior AI narrative if dailyBias has not shifted — avoids burning free-tier quota every 30m
+  if (priorSnapshot?.aiAnalyst?.used && priorSnapshot.dailyBias === snapshot.dailyBias) {
+    return {
+      ...snapshot,
+      aiAnalyst: priorSnapshot.aiAnalyst,
+    };
+  }
+
+  const ai = getGeminiClient();
+  if (!ai) {
     return {
       ...snapshot,
       aiAnalyst: {
@@ -205,13 +220,19 @@ async function enrichWithGeminiExplanation(
     };
   }
 
-  try {
-    const ai = new GoogleGenAI({
-      apiKey,
-      httpOptions: {
-        headers: { 'User-Agent': 'aistudio-build' },
+  const cooldown = isGeminiQuotaCoolingDown();
+  if (cooldown.active) {
+    return {
+      ...snapshot,
+      aiAnalyst: {
+        used: false,
+        model: null,
+        error: 'AI narrative paused (daily quota limit reached; displaying mathematical analysis).',
       },
-    });
+    };
+  }
+
+  try {
 
     const evidencePacket = {
       symbol: snapshot.symbol,
@@ -348,12 +369,13 @@ Produce clear, objective, institutional prose for each section.`;
       },
     };
   } catch (err: any) {
+    const classified = classifyAndRecordGeminiError(err);
     return {
       ...snapshot,
       aiAnalyst: {
         used: false,
         model: null,
-        error: err?.message || 'Gemini explanation layer unavailable',
+        error: classified.friendlyMessage,
       },
     };
   }
@@ -496,7 +518,7 @@ export async function ensureDailySnapshot(
           relevantNews,
         });
 
-        const enriched = await enrichWithGeminiExplanation(deterministic);
+        const enriched = await enrichWithGeminiExplanation(deterministic, existing);
 
         store.snapshots[key] = enriched;
         saveStore();
@@ -763,8 +785,8 @@ export async function getDailyAnalysisView(symbol: SupportedSymbol, requestedDat
     isPresentDay &&
     !snapshot.aiAnalyst?.used &&
     snapshot.dailyBias !== 'INSUFFICIENT DATA' &&
-    process.env.GEMINI_API_KEY?.trim() &&
-    process.env.GEMINI_API_KEY?.trim() !== 'MY_GEMINI_API_KEY'
+    isGeminiConfigured() &&
+    !isGeminiQuotaCoolingDown().active
   ) {
     const lastAttempt = aiRetryLastAttempt.get(cacheKey) || 0;
     if (Date.now() - lastAttempt > AI_RETRY_COOLDOWN_MS) {

@@ -5,7 +5,13 @@ import crypto from 'crypto';
 import { WebSocketServer, WebSocket as WsClient } from 'ws';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { GoogleGenAI, Type } from '@google/genai';
+import { Type } from '@google/genai';
+import {
+  getGeminiClient,
+  isGeminiConfigured,
+  isGeminiQuotaCoolingDown,
+  classifyAndRecordGeminiError,
+} from './server/geminiClient.js';
 import {
   getSafeConfigDiagnostics,
   getServerConfig,
@@ -95,19 +101,10 @@ const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
 app.use(express.json({ limit: '8mb' }));
 
-// Initialize Gemini SDK with User-Agent when valid key exists
-const geminiApiKey = process.env.GEMINI_API_KEY?.trim();
-const isGeminiKeyValid = Boolean(geminiApiKey && geminiApiKey !== 'MY_GEMINI_API_KEY');
-const ai = isGeminiKeyValid
-  ? new GoogleGenAI({
-      apiKey: geminiApiKey,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
-    })
-  : null;
+const isGeminiKeyValid = isGeminiConfigured();
+
+const NEWS_ANALYSIS_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const newsAnalysisCache = new Map<string, { payload: any; cachedAt: number }>();
 
 const SUPPORTED_SYMBOLS: SupportedSymbol[] = ALL_SUPPORTED_SYMBOLS;
 const VALID_TIMEFRAMES = ALL_TIMEFRAMES;
@@ -312,6 +309,34 @@ app.get('/api/fundamental/events/:id', async (req: Request, res: Response) => {
   }
 });
 
+app.get('/api/news-analysis/status', (_req: Request, res: Response) => {
+  if (!isGeminiConfigured()) {
+    res.json({
+      available: false,
+      code: 'MISSING_KEY',
+      retryAfterSeconds: 0,
+      message: 'AI macro analysis requires GEMINI_API_KEY in Settings > Secrets.',
+    });
+    return;
+  }
+  const cooldown = isGeminiQuotaCoolingDown();
+  if (cooldown.active) {
+    res.json({
+      available: false,
+      code: 'QUOTA_EXHAUSTED',
+      retryAfterSeconds: cooldown.retryAfterSeconds,
+      message:
+        'AI analysis daily quota reached. Upgrade or select a billing-enabled key in Settings > Secrets, or retry later.',
+    });
+    return;
+  }
+  res.json({
+    available: true,
+    code: 'READY',
+    retryAfterSeconds: 0,
+  });
+});
+
 app.post('/api/news-analysis', async (req: Request, res: Response) => {
   const { headline, summary, symbols } = req.body || {};
 
@@ -320,18 +345,38 @@ app.post('/api/news-analysis', async (req: Request, res: Response) => {
     return;
   }
 
-  if (!ai) {
-    res.status(503).json({
-      error: 'AI macro impact analysis requires GEMINI_API_KEY to be configured in server secrets.',
-    });
-    return;
-  }
-
   const targetSymbols = (Array.isArray(symbols) ? symbols : SUPPORTED_SYMBOLS).filter((s) =>
     isSupportedSymbol(String(s))
   );
   if (targetSymbols.length === 0) {
     res.status(400).json({ error: 'At least one valid symbol is required' });
+    return;
+  }
+
+  const cacheKey = `${headline.trim().toLowerCase()}::${[...targetSymbols].sort().join(',')}`;
+  const cached = newsAnalysisCache.get(cacheKey);
+  if (cached && Date.now() - cached.cachedAt < NEWS_ANALYSIS_CACHE_TTL_MS) {
+    res.json(cached.payload);
+    return;
+  }
+
+  const ai = getGeminiClient();
+  if (!ai) {
+    res.status(503).json({
+      error: 'AI macro impact analysis requires GEMINI_API_KEY in Settings > Secrets.',
+      code: 'MISSING_KEY',
+    });
+    return;
+  }
+
+  const cooldown = isGeminiQuotaCoolingDown();
+  if (cooldown.active) {
+    res.status(429).json({
+      error:
+        'AI analysis daily quota reached. Upgrade or select a billing-enabled API key in Settings > Secrets, or retry later.',
+      code: 'QUOTA_EXHAUSTED',
+      retryAfterSeconds: cooldown.retryAfterSeconds,
+    });
     return;
   }
 
@@ -390,11 +435,17 @@ Rules:
 
     const response: any = await Promise.race([callPromise, timeoutPromise]);
     const parsed = JSON.parse((response.text || '{}').trim());
+    newsAnalysisCache.set(cacheKey, { payload: parsed, cachedAt: Date.now() });
     res.json(parsed);
   } catch (err: any) {
-    console.error('Gemini API analysis failed:', err?.message);
-    res.status(502).json({
-      error: `Gemini analysis unavailable: ${err?.message || 'Upstream AI request failed'}`,
+    const classified = classifyAndRecordGeminiError(err);
+    if (classified.code !== 'QUOTA_EXHAUSTED') {
+      console.warn(`[Gemini] /api/news-analysis ${classified.code}: ${classified.friendlyMessage}`);
+    }
+    res.status(classified.status).json({
+      error: classified.friendlyMessage,
+      code: classified.code,
+      retryAfterSeconds: classified.retryAfterSeconds,
     });
   }
 });

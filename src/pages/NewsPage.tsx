@@ -289,6 +289,10 @@ export const NewsPage: React.FC<NewsPageProps> = ({ lang }) => {
   const [modalItem, setModalItem] = useState<RealNewsItem | null>(null);
 
   // On-demand & Grounded Analyst Impact State
+  const [aiStatus, setAiStatus] = useState<{ available: boolean; message?: string }>({
+    available: true,
+  });
+  const [aiNoticeMap, setAiNoticeMap] = useState<Record<string, string>>({});
   const [analyzingMap, setAnalyzingMap] = useState<Record<string, boolean>>({});
   const [analysisResults, setAnalysisResults] = useState<
     Record<string, Record<string, AnalystAssetBreakdown>>
@@ -344,10 +348,23 @@ export const NewsPage: React.FC<NewsPageProps> = ({ lang }) => {
     }
   }, [lang]);
 
+  const fetchAiStatus = useCallback(async () => {
+    try {
+      const res = await fetch('/api/news-analysis/status');
+      if (res.ok) {
+        const st = await res.json();
+        setAiStatus({ available: Boolean(st.available), message: st.message });
+      }
+    } catch {
+      // ignore status precheck errors
+    }
+  }, []);
+
   useEffect(() => {
     fetchTodayNews();
     fetchFundamentalOverview();
-  }, [fetchTodayNews, fetchFundamentalOverview]);
+    fetchAiStatus();
+  }, [fetchTodayNews, fetchFundamentalOverview, fetchAiStatus]);
 
   useEffect(() => {
     if (activeTab !== 'today') return;
@@ -475,6 +492,18 @@ export const NewsPage: React.FC<NewsPageProps> = ({ lang }) => {
         fundamentalOverview
       );
 
+      if (!aiStatus.available) {
+        setAnalysisResults((prev) => ({
+          ...prev,
+          [item.id]: deterministicBase,
+        }));
+        if (aiStatus.message) {
+          setAiNoticeMap((prev) => ({ ...prev, [item.id]: aiStatus.message! }));
+        }
+        setAnalyzingMap((prev) => ({ ...prev, [item.id]: false }));
+        return;
+      }
+
       try {
         const res = await fetch('/api/news-analysis', {
           method: 'POST',
@@ -502,13 +531,27 @@ export const NewsPage: React.FC<NewsPageProps> = ({ lang }) => {
             ...prev,
             [item.id]: merged,
           }));
+          setAiNoticeMap((prev) => {
+            const next = { ...prev };
+            delete next[item.id];
+            return next;
+          });
         } else {
+          const msg = translateApiError(data?.error || `HTTP ${res.status}`, lang);
+          if (res.status === 429 || res.status === 503 || res.status === 403) {
+            setAiStatus({ available: false, message: data?.error || msg });
+          }
+          setAiNoticeMap((prev) => ({ ...prev, [item.id]: data?.error || msg }));
           setAnalysisResults((prev) => ({
             ...prev,
             [item.id]: deterministicBase,
           }));
         }
-      } catch {
+      } catch (err: any) {
+        setAiNoticeMap((prev) => ({
+          ...prev,
+          [item.id]: translateApiError(err?.message, lang),
+        }));
         setAnalysisResults((prev) => ({
           ...prev,
           [item.id]: deterministicBase,
@@ -517,7 +560,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({ lang }) => {
         setAnalyzingMap((prev) => ({ ...prev, [item.id]: false }));
       }
     },
-    [allSymbols, fundamentalOverview]
+    [allSymbols, fundamentalOverview, aiStatus, lang]
   );
 
   const openAnalystModal = (item: RealNewsItem) => {
@@ -862,6 +905,12 @@ export const NewsPage: React.FC<NewsPageProps> = ({ lang }) => {
                     </button>
                   </div>
                 </div>
+
+                {aiNoticeMap[item.id] && (
+                  <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300">
+                    {aiNoticeMap[item.id]}
+                  </div>
+                )}
 
                 {itemAnalysis && (
                   <ProtectedContent lang={lang}>
@@ -1334,6 +1383,12 @@ export const NewsPage: React.FC<NewsPageProps> = ({ lang }) => {
                           </div>
                         </div>
 
+                        {aiNoticeMap[hist.id] && (
+                          <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300">
+                            {aiNoticeMap[hist.id]}
+                          </div>
+                        )}
+
                         {itemAnalysis && (
                           <ProtectedContent lang={lang}>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1468,6 +1523,12 @@ export const NewsPage: React.FC<NewsPageProps> = ({ lang }) => {
                 <div className="flex items-center gap-2 text-xs text-zinc-500 font-mono">
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                   <span>{t.analyzingBtn}</span>
+                </div>
+              )}
+
+              {(aiNoticeMap[modalItem.id] || (!aiStatus.available && aiStatus.message)) && (
+                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300">
+                  {aiNoticeMap[modalItem.id] || aiStatus.message}
                 </div>
               )}
 

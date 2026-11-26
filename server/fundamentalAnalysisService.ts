@@ -1,6 +1,11 @@
 import fs from 'fs';
 import path from 'path';
-import { GoogleGenAI, Type } from '@google/genai';
+import { Type } from '@google/genai';
+import {
+  getGeminiClient,
+  isGeminiQuotaCoolingDown,
+  classifyAndRecordGeminiError,
+} from './geminiClient.js';
 import {
   ALL_SUPPORTED_SYMBOLS,
   SupportedSymbol,
@@ -949,8 +954,8 @@ async function generateGroundedAiSummary(
   stage: 'BEFORE_RELEASE' | 'AFTER_RELEASE',
   facts: string[]
 ): Promise<{ used: boolean; model: string | null; summary: string | null; error?: string }> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+  const ai = getGeminiClient();
+  if (!ai) {
     return {
       used: false,
       model: null,
@@ -959,11 +964,17 @@ async function generateGroundedAiSummary(
     };
   }
 
+  const cooldown = isGeminiQuotaCoolingDown();
+  if (cooldown.active) {
+    return {
+      used: false,
+      model: null,
+      summary: null,
+      error: 'AI summary paused: daily Gemini quota reached (official deterministic facts shown).',
+    };
+  }
+
   try {
-    const ai = new GoogleGenAI({
-      apiKey,
-      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-    });
     const prompt = `You are a disciplined institutional macroeconomist at YOUNEEL TRADING.
 Write a crisp 3-sentence objective analytical interpretation for: ${eventTitle} (${stage}).
 Use ONLY these verified facts — NEVER invent numbers, forecasts, quotes, or institutional opinions:
@@ -992,11 +1003,12 @@ ${facts.map((f) => `- ${f}`).join('\n')}`;
       summary: String(parsed?.summary || '').trim() || null,
     };
   } catch (err: any) {
+    const classified = classifyAndRecordGeminiError(err);
     return {
       used: false,
       model: null,
       summary: null,
-      error: err?.message || 'Gemini interpretation unavailable',
+      error: classified.friendlyMessage,
     };
   }
 }
@@ -1484,10 +1496,19 @@ export async function syncFundamentalEvents(forceAi = false): Promise<{
           });
           await computePostReleaseReactions(rel.scheduledAt, afterImpacts);
 
+          const latestPast = past[past.length - 1];
+          const isMostRecentReleased = Boolean(latestPast && rel.yearMonth === latestPast.yearMonth);
           const aiResult =
             existing?.afterRelease?.aiInterpretation?.used && !forceAi
               ? existing.afterRelease.aiInterpretation
-              : await generateGroundedAiSummary(`${eventType} (${rel.referencePeriod})`, 'AFTER_RELEASE', officialFacts);
+              : isMostRecentReleased
+              ? await generateGroundedAiSummary(`${eventType} (${rel.referencePeriod})`, 'AFTER_RELEASE', officialFacts)
+              : existing?.afterRelease?.aiInterpretation || {
+                  used: false,
+                  model: null,
+                  summary: null,
+                  error: 'Deterministic official-source analysis active for historical period.',
+                };
 
           afterStage = {
             stage: 'AFTER_RELEASE',
@@ -1711,10 +1732,19 @@ export async function syncFundamentalEvents(forceAi = false): Promise<{
               ? 'Statement language unchanged from previous meeting.'
               : 'Review official FOMC statement & Chair Powell press conference transcript via the Federal Reserve source links.';
 
+          const latestPastFomc = pastFomc[pastFomc.length - 1];
+          const isMostRecentFomc = Boolean(latestPastFomc && m.scheduledAt === latestPastFomc.scheduledAt);
           const aiResult =
             existing?.afterRelease?.aiInterpretation?.used && !forceAi
               ? existing.afterRelease.aiInterpretation
-              : await generateGroundedAiSummary(`FOMC (${m.monthLabel} ${m.year})`, 'AFTER_RELEASE', officialFacts);
+              : isMostRecentFomc
+              ? await generateGroundedAiSummary(`FOMC (${m.monthLabel} ${m.year})`, 'AFTER_RELEASE', officialFacts)
+              : existing?.afterRelease?.aiInterpretation || {
+                  used: false,
+                  model: null,
+                  summary: null,
+                  error: 'Deterministic official-source analysis active for historical meeting.',
+                };
 
           afterStage = {
             stage: 'AFTER_RELEASE',
