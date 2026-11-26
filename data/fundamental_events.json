@@ -277,7 +277,7 @@
       },
       "afterRelease": {
         "stage": "AFTER_RELEASE",
-        "generatedAt": "2026-11-26T20:39:56.025Z",
+        "generatedAt": "2026-11-26T21:06:02.374Z",
         "headlineAssessment": "Core CPI (+0.3% MoM, N/A% YoY) signals persistent underlying inflation pressure.",
         "policyImplication": "Supports higher-for-longer Federal Funds rate expectations and dampens near-term rate-cut pricing.",
         "signalClassification": "HAWKISH",
@@ -319,7 +319,7 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 3567.29,
+              "referencePrice": 3567.28,
               "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 71% alignment)."
             },
             "postReleaseReaction": {
@@ -379,7 +379,7 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Bearish",
-              "referencePrice": 60691.63,
+              "referencePrice": 60683.94,
               "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Bearish at 49% alignment)."
             },
             "postReleaseReaction": {
@@ -439,7 +439,7 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.3108,
+              "referencePrice": 1.3109,
               "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 58% alignment)."
             },
             "postReleaseReaction": {
@@ -469,7 +469,7 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Bullish",
-              "referencePrice": 159.264,
+              "referencePrice": 159.26,
               "note": "Fundamental macro lean (BULLISH) aligns with daily technical structure (Bullish at 42% alignment)."
             },
             "postReleaseReaction": {
@@ -571,7 +571,7 @@
           "summary": "In October 2026, headline CPI (BLS series CUSR0000SA0) rose 0.35% MoM, while core CPI ex-food and energy (BLS series CUSR0000SA0L1E) increased 0.3% MoM. Both monthly figures matched the prior reference comparison of +0.35% MoM for headline and +0.3% MoM for core. Year-over-year readings for October 2026 headline and core CPI are N/A%, relative to the prior reference headline rate of 4.08% YoY."
         }
       },
-      "lastSyncedAt": "2026-11-26T20:39:56.025Z"
+      "lastSyncedAt": "2026-11-26T21:06:02.375Z"
     },
     "CPI_2026-11": {
       "id": "CPI_2026-11",
@@ -840,7 +840,7 @@
         }
       },
       "afterRelease": null,
-      "lastSyncedAt": "2026-11-26T20:39:56.247Z"
+      "lastSyncedAt": "2026-11-26T21:06:02.675Z"
     },
     "CPI_2026-12": {
       "id": "CPI_2026-12",
@@ -1109,7 +1109,7 @@
         }
       },
       "afterRelease": null,
-      "lastSyncedAt": "2026-11-26T20:39:56.609Z"
+      "lastSyncedAt": "2026-11-26T21:06:02.876Z"
     },
     "PPI_2026-10": {
       "id": "PPI_2026-10",
@@ -1380,7 +1380,7 @@
       },
       "afterRelease": {
         "stage": "AFTER_RELEASE",
-        "generatedAt": "2026-11-26T20:39:56.730Z",
+        "generatedAt": "2026-11-26T21:06:02.980Z",
         "headlineAssessment": "Producer price pipeline firming (Core PPI +0.49% MoM) suggests sticky upstream cost pressures.",
         "policyImplication": "Modest hawkish lean; however PPI pass-through to consumer CPI depends on retail margins and PCE-linked healthcare/airfare weights (same-month Core CPI: 0.3% MoM).",
         "signalClassification": "HAWKISH",
@@ -1418,7 +1418,7 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 3567.29,
+              "referencePrice": 3567.28,
               "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 71% alignment)."
             },
             "postReleaseReaction": {
@@ -1478,7 +1478,7 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Bearish",
-              "referencePrice": 60691.63,
+              "referencePrice": 60683.94,
               "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Bearish at 49% alignment)."
             },
             "postReleaseReaction": {
@@ -1538,7 +1538,7 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.3108,
+              "referencePrice": 1.3109,
               "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 58% alignment)."
             },
             "postReleaseReaction": {
@@ -1568,7 +1568,7 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Bullish",
-              "referencePrice": 159.264,
+              "referencePrice": 159.26,
               "note": "Fundamental macro lean (BULLISH) aligns with daily technical structure (Bullish at 42% alignment)."
             },
             "postReleaseReaction": {
@@ -1670,7 +1670,7 @@
           "summary": "Headline Final Demand PPI for October 2026 increased 0.35% MoM and 6.52% YoY (BLS WPSFD4). Core Final Demand PPI rose 0.49% MoM and 4.86% YoY (BLS WPSFD49116), posting a higher monthly gain than the headline figure while remaining lower on an annual basis. Analytical interpretation remains bounded by the fact that producer prices do not pass through 1-for-1 to CPI, as margins and volatile energy/food swings frequently create divergence."
         }
       },
-      "lastSyncedAt": "2026-11-26T20:39:56.730Z"
+      "lastSyncedAt": "2026-11-26T21:06:02.980Z"
     },
     "PPI_2026-11": {
       "id": "PPI_2026-11",
@@ -1931,7 +1931,7 @@
         }
       },
       "afterRelease": null,
-      "lastSyncedAt": "2026-11-26T20:39:56.992Z"
+      "lastSyncedAt": "2026-11-26T21:06:03.163Z"
     },
     "PPI_2026-12": {
       "id": "PPI_2026-12",
@@ -2192,7 +2192,7 @@
         }
       },
       "afterRelease": null,
-      "lastSyncedAt": "2026-11-26T20:39:57.139Z"
+      "lastSyncedAt": "2026-11-26T21:06:03.277Z"
     },
     "NFP_2026-10": {
       "id": "NFP_2026-10",
@@ -2467,7 +2467,7 @@
       },
       "afterRelease": {
         "stage": "AFTER_RELEASE",
-        "generatedAt": "2026-11-26T20:39:57.250Z",
+        "generatedAt": "2026-11-26T21:06:03.430Z",
         "headlineAssessment": "Tight labor market across headline payrolls (+165K), low unemployment (4.1%), and firm hourly earnings (0.37% MoM).",
         "policyImplication": "Reduces urgency for Fed rate cuts because robust job creation paired with firm wage inflation can sustain services inflation.",
         "signalClassification": "HAWKISH",
@@ -2507,7 +2507,7 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 3567.29,
+              "referencePrice": 3567.28,
               "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 71% alignment)."
             },
             "postReleaseReaction": {
@@ -2567,7 +2567,7 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Bearish",
-              "referencePrice": 60691.63,
+              "referencePrice": 60683.94,
               "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Bearish at 49% alignment)."
             },
             "postReleaseReaction": {
@@ -2627,7 +2627,7 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.3108,
+              "referencePrice": 1.3109,
               "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 58% alignment)."
             },
             "postReleaseReaction": {
@@ -2657,7 +2657,7 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Bullish",
-              "referencePrice": 159.264,
+              "referencePrice": 159.26,
               "note": "Fundamental macro lean (BULLISH) aligns with daily technical structure (Bullish at 42% alignment)."
             },
             "postReleaseReaction": {
@@ -2759,7 +2759,7 @@
           "summary": "Nonfarm payrolls increased by 165K in October 2026 per BLS CES0000000001 data. The unemployment rate declined to 4.1% from the prior 4.2%, alongside a participation rate of 61.9%. Average hourly earnings stood at $38.00, up 0.37% month-over-month and 3.12% year-over-year, with weekly hours at 34.4h."
         }
       },
-      "lastSyncedAt": "2026-11-26T20:39:57.250Z"
+      "lastSyncedAt": "2026-11-26T21:06:03.430Z"
     },
     "NFP_2026-11": {
       "id": "NFP_2026-11",
@@ -3012,7 +3012,7 @@
         }
       },
       "afterRelease": null,
-      "lastSyncedAt": "2026-11-26T20:39:57.404Z"
+      "lastSyncedAt": "2026-11-26T21:06:03.615Z"
     },
     "NFP_2026-12": {
       "id": "NFP_2026-12",
@@ -3265,7 +3265,7 @@
         }
       },
       "afterRelease": null,
-      "lastSyncedAt": "2026-11-26T20:39:57.552Z"
+      "lastSyncedAt": "2026-11-26T21:06:03.695Z"
     },
     "FOMC_2026-07-29": {
       "id": "FOMC_2026-07-29",
@@ -3522,7 +3522,7 @@
       },
       "afterRelease": {
         "stage": "AFTER_RELEASE",
-        "generatedAt": "2026-11-26T20:39:57.654Z",
+        "generatedAt": "2026-11-26T21:06:03.777Z",
         "headlineAssessment": "FOMC set target range at 3.50%–3.75% (unchanged) with NEUTRAL communication balance.",
         "policyImplication": "Review official FOMC statement & Chair Powell press conference transcript via the Federal Reserve source links.",
         "signalClassification": "NEUTRAL",
@@ -3555,7 +3555,7 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 3567.29,
+              "referencePrice": 3567.28,
               "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (71% alignment)."
             },
             "postReleaseReaction": {
@@ -3611,7 +3611,7 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Bearish",
-              "referencePrice": 60691.63,
+              "referencePrice": 60683.94,
               "note": "Fundamental assessment is NEUTRAL while daily technical structure is Bearish (49% alignment)."
             },
             "postReleaseReaction": {
@@ -3667,7 +3667,7 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.3108,
+              "referencePrice": 1.3109,
               "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (58% alignment)."
             },
             "postReleaseReaction": {
@@ -3695,7 +3695,7 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Bullish",
-              "referencePrice": 159.264,
+              "referencePrice": 159.26,
               "note": "Fundamental assessment is NEUTRAL while daily technical structure is Bullish (42% alignment)."
             },
             "postReleaseReaction": {
@@ -3798,7 +3798,7 @@
           "summary": "Following the July 2026 FOMC release, the Federal Funds Target Range was maintained at 3.50%–3.75%, representing a 0 bps change from the prior target range of 3.50%–3.75%. This decision reflects a policy hold that leaves the benchmark interest rate corridor completely unchanged relative to the preceding setting. With no adjustment implemented at the meeting, the prevailing monetary policy rate parameters remain intact."
         }
       },
-      "lastSyncedAt": "2026-11-26T20:39:57.654Z"
+      "lastSyncedAt": "2026-11-26T21:06:03.777Z"
     },
     "FOMC_2026-09-16": {
       "id": "FOMC_2026-09-16",
@@ -4082,7 +4082,7 @@
       },
       "afterRelease": {
         "stage": "AFTER_RELEASE",
-        "generatedAt": "2026-11-26T20:39:57.802Z",
+        "generatedAt": "2026-11-26T21:06:03.949Z",
         "headlineAssessment": "FOMC set target range at 3.75%–4.00% (+25 bps) with HAWKISH communication balance.",
         "policyImplication": "Review official FOMC statement & Chair Powell press conference transcript via the Federal Reserve source links.",
         "signalClassification": "HAWKISH",
@@ -4118,7 +4118,7 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 3567.29,
+              "referencePrice": 3567.28,
               "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 71% alignment)."
             },
             "postReleaseReaction": {
@@ -4180,7 +4180,7 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Bearish",
-              "referencePrice": 60691.63,
+              "referencePrice": 60683.94,
               "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Bearish at 49% alignment)."
             },
             "postReleaseReaction": {
@@ -4242,7 +4242,7 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.3108,
+              "referencePrice": 1.3109,
               "note": "Fundamental macro lean (BEARISH) aligns with daily technical structure (Strong Bearish at 58% alignment)."
             },
             "postReleaseReaction": {
@@ -4273,7 +4273,7 @@
             "technicalAlignment": {
               "status": "ALIGNED",
               "technicalBias": "Bullish",
-              "referencePrice": 159.264,
+              "referencePrice": 159.26,
               "note": "Fundamental macro lean (BULLISH) aligns with daily technical structure (Bullish at 42% alignment)."
             },
             "postReleaseReaction": {
@@ -4384,7 +4384,7 @@
           "summary": "At its September 2026 meeting, the FOMC raised the federal funds target range by 25 bps to 3.75%–4.00% from 3.50%–3.75% in support of its dual mandate, while continuing its policy of maintaining ample reserves in the banking system. The Committee assessed that economic activity is expanding at a solid pace, underpinned by resilient domestic spending, strong productivity growth, robust capital investment, job gains that have kept pace with the workforce, and an unemployment rate that has changed little. Alongside these conditions, the statement noted that uncertainty remains elevated owing in part to geopolitical developments, and the meeting included the Summary of Economic Projections (SEP / Dot Plot)."
         }
       },
-      "lastSyncedAt": "2026-11-26T20:39:57.802Z"
+      "lastSyncedAt": "2026-11-26T21:06:03.949Z"
     },
     "FOMC_2026-10-28": {
       "id": "FOMC_2026-10-28",
@@ -4659,7 +4659,7 @@
       },
       "afterRelease": {
         "stage": "AFTER_RELEASE",
-        "generatedAt": "2026-11-26T20:39:57.945Z",
+        "generatedAt": "2026-11-26T21:06:04.069Z",
         "headlineAssessment": "FOMC set target range at 3.75%–4.00% (unchanged) with NEUTRAL communication balance.",
         "policyImplication": "Statement wording changed across 5 paragraph(s) compared with the prior FOMC meeting.",
         "signalClassification": "NEUTRAL",
@@ -4701,7 +4701,7 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 3567.29,
+              "referencePrice": 3567.28,
               "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (71% alignment)."
             },
             "postReleaseReaction": {
@@ -4761,7 +4761,7 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Bearish",
-              "referencePrice": 60691.63,
+              "referencePrice": 60683.94,
               "note": "Fundamental assessment is NEUTRAL while daily technical structure is Bearish (49% alignment)."
             },
             "postReleaseReaction": {
@@ -4821,7 +4821,7 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Strong Bearish",
-              "referencePrice": 1.3108,
+              "referencePrice": 1.3109,
               "note": "Fundamental assessment is NEUTRAL while daily technical structure is Strong Bearish (58% alignment)."
             },
             "postReleaseReaction": {
@@ -4851,7 +4851,7 @@
             "technicalAlignment": {
               "status": "INSUFFICIENT_EVIDENCE",
               "technicalBias": "Bullish",
-              "referencePrice": 159.264,
+              "referencePrice": 159.26,
               "note": "Fundamental assessment is NEUTRAL while daily technical structure is Bullish (42% alignment)."
             },
             "postReleaseReaction": {
@@ -4960,7 +4960,7 @@
           "summary": "The FOMC maintained the federal funds target range at 3.75%–4.00% (0 bps change from the prior 3.75%–4.00% range) in October 2026 in support of its dual mandate, while continuing its policy of maintaining ample reserves in the banking system. The Committee observed that economic activity is expanding at a strong pace, supported by resilient domestic spending, strong productivity growth, and robust capital investment despite elevated uncertainty linked in part to geopolitical developments. On the labor market, the statement noted that job gains have kept pace with the workforce and the unemployment rate has changed little."
         }
       },
-      "lastSyncedAt": "2026-11-26T20:39:57.945Z"
+      "lastSyncedAt": "2026-11-26T21:06:04.069Z"
     },
     "FOMC_2026-12-09": {
       "id": "FOMC_2026-12-09",
@@ -5192,7 +5192,7 @@
         }
       },
       "afterRelease": null,
-      "lastSyncedAt": "2026-11-26T20:39:58.077Z"
+      "lastSyncedAt": "2026-11-26T21:06:04.196Z"
     }
   },
   "blsSnapshotHistory": {
@@ -5541,6 +5541,86 @@
   },
   "syncLogs": [
     {
+      "id": "fsync_1795727163774_inif7",
+      "sourceName": "Federal Reserve FOMC",
+      "eventType": "FOMC",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T21:06:03.774Z"
+    },
+    {
+      "id": "fsync_1795727163426_7k13s",
+      "sourceName": "BLS NFP Schedule",
+      "eventType": "NFP",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T21:06:03.426Z"
+    },
+    {
+      "id": "fsync_1795727162974_lz8to",
+      "sourceName": "BLS PPI Schedule",
+      "eventType": "PPI",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T21:06:02.974Z"
+    },
+    {
+      "id": "fsync_1795727161474_3bkoy",
+      "sourceName": "BLS CPI Schedule",
+      "eventType": "CPI",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T21:06:01.474Z"
+    },
+    {
+      "id": "fsync_1795727161466_vmdr6",
+      "sourceName": "BLS Public API v2",
+      "eventType": "ALL",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T21:06:01.466Z"
+    },
+    {
+      "id": "fsync_1795726710420_2nal9",
+      "sourceName": "Federal Reserve FOMC",
+      "eventType": "FOMC",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T20:58:30.420Z"
+    },
+    {
+      "id": "fsync_1795726709988_69yev",
+      "sourceName": "BLS NFP Schedule",
+      "eventType": "NFP",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T20:58:29.988Z"
+    },
+    {
+      "id": "fsync_1795726709492_vrhur",
+      "sourceName": "BLS PPI Schedule",
+      "eventType": "PPI",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T20:58:29.492Z"
+    },
+    {
+      "id": "fsync_1795726708160_4jwgc",
+      "sourceName": "BLS CPI Schedule",
+      "eventType": "CPI",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T20:58:28.160Z"
+    },
+    {
+      "id": "fsync_1795726708153_o3299",
+      "sourceName": "BLS Public API v2",
+      "eventType": "ALL",
+      "status": "success",
+      "errorMessage": null,
+      "executedAt": "2026-11-26T20:58:28.153Z"
+    },
+    {
       "id": "fsync_1795725597651_b11lp",
       "sourceName": "Federal Reserve FOMC",
       "eventType": "FOMC",
@@ -5741,5 +5821,5 @@
       "executedAt": "2026-11-15T09:00:51.587Z"
     }
   ],
-  "lastFullSyncAt": "2026-11-26T20:39:58.150Z"
+  "lastFullSyncAt": "2026-11-26T21:06:04.298Z"
 }

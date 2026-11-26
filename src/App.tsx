@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { AuthProvider } from './context/AuthContext';
+import { TimezoneProvider } from './context/TimezoneContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { AuthModal } from './components/AuthModal';
@@ -216,6 +217,7 @@ export default function App() {
   const t = translations[lang];
 
   return (
+    <TimezoneProvider>
     <AuthProvider>
       <div className="min-h-screen flex flex-col bg-[#f5f5f7] dark:bg-[#0c0c0e] text-zinc-900 dark:text-zinc-100 transition-colors duration-200">
         <Navbar
@@ -310,5 +312,6 @@ export default function App() {
         />
       </div>
     </AuthProvider>
+    </TimezoneProvider>
   );
 }

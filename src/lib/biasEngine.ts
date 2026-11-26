@@ -22,18 +22,20 @@ export type DailyBiasRating =
 export type IntradayValidityStatus = 'VALID' | 'WEAKENING' | 'INVALIDATED';
 
 export interface BiasWeights {
-  higherTimeframe: number; // MN + W1 (default 0.30)
-  daily: number;           // D1 (default 0.25)
-  h4: number;              // H4 (default 0.20)
-  h1: number;              // H1 (default 0.15)
-  momentumVolatility: number; // Momentum & ADX (default 0.10)
+  higherTimeframe: number;     // MN + W1 (default 0.20)
+  daily: number;               // D1 (default 0.20)
+  h4: number;                  // H4 (default 0.20)
+  h1: number;                  // H1 (default 0.15)
+  intradayM15M5?: number;      // M15 + M5 precision execution (default 0.15)
+  momentumVolatility: number;  // Momentum & ADX (default 0.10)
 }
 
 export const DEFAULT_BIAS_WEIGHTS: BiasWeights = {
-  higherTimeframe: 0.30,
-  daily: 0.25,
+  higherTimeframe: 0.20,
+  daily: 0.20,
   h4: 0.20,
   h1: 0.15,
+  intradayM15M5: 0.15,
   momentumVolatility: 0.10,
 };
 
@@ -97,6 +99,8 @@ export interface DailyAnalysisSnapshot {
     dailySummary: string;
     h4Summary: string;
     h1Summary: string;
+    m15Summary?: string;
+    m5Summary?: string;
     recentEvents: {
       type: string;
       direction: string;
@@ -172,6 +176,7 @@ export interface IntradayUpdateRecord {
   validityStatus: IntradayValidityStatus;
   h1Score: number;
   m15Score: number;
+  m5Score?: number;
   reason: string;
 }
 
@@ -265,13 +270,14 @@ export function computeDailyMarketAnalysis(params: {
   const h4 = analyses.H4;
   const h1 = analyses.H1;
   const m15 = analyses.M15;
+  const m5 = analyses.M5;
 
   // Compute deterministic weighted scoring components
   const scoringBreakdown: ScoringComponentDetail[] = [];
   let activeWeightSum = 0;
   let weightedRawSum = 0;
 
-  // 1. Higher-Timeframe Structure (MN + W1 = 30%)
+  // 1. Higher-Timeframe Structure (MN + W1 = 20%)
   const htfAvailable = Boolean((mn && mn.sufficient) || (w1 && w1.sufficient));
   let htfRaw = 0;
   let htfNote = '';
@@ -300,7 +306,7 @@ export function computeDailyMarketAnalysis(params: {
     note: htfNote,
   });
 
-  // 2. Daily Structure (25%)
+  // 2. Daily Structure (20%)
   const d1Available = Boolean(d1 && d1.sufficient);
   const d1Raw = d1Available ? d1!.structureScore : 0;
   if (d1Available) {
@@ -348,8 +354,38 @@ export function computeDailyMarketAnalysis(params: {
     note: h1Available ? `H1=${h1!.directionalLean} (${h1!.regime})` : 'H1 candles insufficient',
   });
 
-  // 5. Momentum & Volatility (10%): Derived from D1/H4 RSI, MACD Hist, ADX +DI/-DI
-  const momSource = d1?.sufficient ? d1 : h4?.sufficient ? h4 : h1?.sufficient ? h1 : null;
+  // 5. Intraday Precision Structure (M15 + M5 = 15%)
+  const intradayWeight = weights.intradayM15M5 ?? 0.15;
+  const intradayAvailable = Boolean((m15 && m15.sufficient) || (m5 && m5.sufficient));
+  let intradayRaw = 0;
+  let intradayNote = '';
+  if (m15?.sufficient && m5?.sufficient) {
+    intradayRaw = Math.round(m15.structureScore * 0.6 + m5.structureScore * 0.4);
+    intradayNote = `M15=${m15.directionalLean} (${m15.structureScore}), M5=${m5.directionalLean} (${m5.structureScore})`;
+  } else if (m15?.sufficient) {
+    intradayRaw = m15.structureScore;
+    intradayNote = `M15=${m15.directionalLean} (${m15.structureScore}); M5 insufficient`;
+  } else if (m5?.sufficient) {
+    intradayRaw = m5.structureScore;
+    intradayNote = `M5=${m5.directionalLean} (${m5.structureScore}); M15 insufficient`;
+  } else {
+    intradayNote = 'M15 and M5 intraday series insufficient';
+  }
+  if (intradayAvailable) {
+    activeWeightSum += intradayWeight;
+    weightedRawSum += intradayRaw * intradayWeight;
+  }
+  scoringBreakdown.push({
+    component: 'Intraday Execution (M15 + M5)',
+    weightPct: Math.round(intradayWeight * 100),
+    available: intradayAvailable,
+    rawScore: intradayRaw,
+    weightedContribution: Number((intradayRaw * intradayWeight).toFixed(2)),
+    note: intradayNote,
+  });
+
+  // 6. Momentum & Volatility (10%): Derived from D1/H4/H1/M15 RSI, MACD Hist, ADX +DI/-DI
+  const momSource = d1?.sufficient ? d1 : h4?.sufficient ? h4 : h1?.sufficient ? h1 : m15?.sufficient ? m15 : null;
   let momAvailable = false;
   let momRaw = 0;
   let momNotes: string[] = [];
@@ -410,7 +446,7 @@ export function computeDailyMarketAnalysis(params: {
   const bearishScore = Math.round(bearAccum);
   const directionalAlignmentScore = Math.min(100, Math.abs(normalizedNetScore));
 
-  // Detect Timeframe Conflicts
+  // Detect Timeframe Conflicts across HTF -> Intraday (down to M15 & M5)
   const timeframeConflicts: string[] = [];
   const coreTfs: [string, TimeframeAnalysisResult | undefined][] = [
     ['Monthly', mn],
@@ -418,6 +454,8 @@ export function computeDailyMarketAnalysis(params: {
     ['Daily', d1],
     ['4H', h4],
     ['1H', h1],
+    ['15M', m15],
+    ['5M', m5],
   ];
   for (let i = 0; i < coreTfs.length; i++) {
     for (let j = i + 1; j < coreTfs.length; j++) {
@@ -502,38 +540,64 @@ export function computeDailyMarketAnalysis(params: {
     };
   });
 
-  // Aggregate Liquidity, Important Zones & Key Levels from D1, H4, H1 anchored to activePrice
-  const sourceResults = [d1, h4, h1].filter((x): x is TimeframeAnalysisResult => Boolean(x?.sufficient));
-  const activePrice = referencePrice || d1?.latestPrice || h4?.latestPrice || h1?.latestPrice || 0;
-  const minClusterGap = activePrice > 0 ? activePrice * 0.0005 : 0;
+  // Aggregate Liquidity, Important Zones & Key Levels from D1, H4, H1, M15, M5 anchored to activePrice
+  const sourceResults = [d1, h4, h1, m15, m5].filter((x): x is TimeframeAnalysisResult => Boolean(x?.sufficient));
+  const activePrice = referencePrice || m5?.latestPrice || m15?.latestPrice || h1?.latestPrice || h4?.latestPrice || d1?.latestPrice || 0;
+  const minClusterGap = activePrice > 0 ? activePrice * 0.00045 : 0;
 
-  const dedupeAsc = <T extends { price: number }>(items: T[]): T[] => {
+  const dedupeAsc = <T extends { price: number; priority?: number }>(items: T[]): T[] => {
     const out: T[] = [];
     for (const item of items) {
-      if (!out.some((prev) => Math.abs(item.price - prev.price) <= minClusterGap)) {
+      const idx = out.findIndex((prev) => Math.abs(item.price - prev.price) <= minClusterGap);
+      if (idx === -1) {
         out.push(item);
+      } else if ((item.priority ?? 0) > (out[idx].priority ?? 0)) {
+        out[idx] = item;
       }
     }
     return out;
   };
 
+  // Keep institutional priority pools (PDH/PDL/PWH/PWL/EQH/EQL/Session) well represented alongside nearest actionable pools
   const buySide = dedupeAsc(
     sourceResults
       .flatMap((r) => r.liquidityPools.filter((l) => l.kind === 'BSL' || l.kind === 'EQH'))
       .filter((l) => activePrice <= 0 || l.price > activePrice)
       .sort((a, b) => a.price - b.price)
-  ).slice(0, 6);
+  )
+    .sort((a, b) => {
+      const distA = Math.abs(a.price - activePrice);
+      const distB = Math.abs(b.price - activePrice);
+      const prioDiff = (b.priority ?? 50) - (a.priority ?? 50);
+      if (Math.abs(distA - distB) <= activePrice * 0.004 && prioDiff !== 0) return prioDiff;
+      return distA - distB;
+    })
+    .slice(0, 7);
 
   const sellSide = dedupeAsc(
     sourceResults
       .flatMap((r) => r.liquidityPools.filter((l) => l.kind === 'SSL' || l.kind === 'EQL'))
       .filter((l) => activePrice <= 0 || l.price < activePrice)
       .sort((a, b) => b.price - a.price)
-  ).slice(0, 6);
+  )
+    .sort((a, b) => {
+      const distA = Math.abs(activePrice - a.price);
+      const distB = Math.abs(activePrice - b.price);
+      const prioDiff = (b.priority ?? 50) - (a.priority ?? 50);
+      if (Math.abs(distA - distB) <= activePrice * 0.004 && prioDiff !== 0) return prioDiff;
+      return distA - distB;
+    })
+    .slice(0, 7);
 
   const recentSweeps = sourceResults
     .flatMap((r) => r.liquiditySweeps)
     .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    .filter(
+      (sw, idx, arr) =>
+        arr.findIndex(
+          (o) => o.side === sw.side && Math.abs(o.sweptLevel - sw.sweptLevel) <= minClusterGap
+        ) === idx
+    )
     .slice(0, 6);
 
   const supports = dedupeAsc(
@@ -541,24 +605,26 @@ export function computeDailyMarketAnalysis(params: {
       .flatMap((r) => r.supports)
       .filter((s) => activePrice <= 0 || s.price < activePrice)
       .sort((a, b) => b.price - a.price)
-  ).slice(0, 4);
+  ).slice(0, 5);
 
   const resistances = dedupeAsc(
     sourceResults
       .flatMap((r) => r.resistances)
       .filter((r) => activePrice <= 0 || r.price > activePrice)
       .sort((a, b) => a.price - b.price)
-  ).slice(0, 4);
+  ).slice(0, 5);
 
   const orderBlocks = sourceResults
     .flatMap((r) => r.orderBlocks)
     .filter((o) => o.status !== 'INVALIDATED')
-    .slice(-6);
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    .slice(0, 7);
 
   const fairValueGaps = sourceResults
     .flatMap((r) => r.fairValueGaps)
     .filter((f) => f.status !== 'INVALIDATED')
-    .slice(-6);
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    .slice(0, 7);
 
   const recentEvents = sourceResults
     .flatMap((r) =>
@@ -752,7 +818,7 @@ export function computeDailyMarketAnalysis(params: {
     tradingDate,
     timezone: 'America/New_York',
     analysisTimestamp,
-    modelVersion: 'YOUNEEL-QUANT-v2.0',
+    modelVersion: 'YOUNEEL-QUANT-v2.1',
     referencePrice: roundPrice(activePrice, symbol),
     dataQuality: {
       status: dataQualityStatus,
@@ -785,6 +851,12 @@ export function computeDailyMarketAnalysis(params: {
       h1Summary: h1?.sufficient
         ? `H1 ${h1.regime} | Score ${h1.structureScore} | RSI ${h1.indicators.rsi14 ?? 'N/A'}`
         : 'H1 structure unavailable (insufficient bars)',
+      m15Summary: m15?.sufficient
+        ? `M15 ${m15.regime} | Score ${m15.structureScore} | Latest: ${m15.structureEvents[m15.structureEvents.length - 1]?.type || 'Swing'}`
+        : 'M15 structure unavailable (insufficient bars)',
+      m5Summary: m5?.sufficient
+        ? `M5 ${m5.regime} | Score ${m5.structureScore} | RSI ${m5.indicators.rsi14 ?? 'N/A'}`
+        : 'M5 structure unavailable (insufficient bars)',
       recentEvents,
     },
     liquidity: {
@@ -833,9 +905,10 @@ export function evaluateIntradayValidity(params: {
   currentPrice: number;
   h1Analysis?: TimeframeAnalysisResult | null;
   m15Analysis?: TimeframeAnalysisResult | null;
+  m5Analysis?: TimeframeAnalysisResult | null;
   now?: Date;
 }): IntradayUpdateRecord {
-  const { snapshot, currentPrice, h1Analysis, m15Analysis, now = new Date() } = params;
+  const { snapshot, currentPrice, h1Analysis, m15Analysis, m5Analysis, now = new Date() } = params;
   const dec = INSTRUMENT_SPECS[snapshot.symbol].decimals;
   const ref = snapshot.referencePrice || currentPrice;
   const delta = roundPrice(currentPrice - ref, snapshot.symbol);
@@ -845,9 +918,10 @@ export function evaluateIntradayValidity(params: {
   const invDir = snapshot.invalidationConditions.direction;
   const h1Score = h1Analysis?.sufficient ? h1Analysis.structureScore : 0;
   const m15Score = m15Analysis?.sufficient ? m15Analysis.structureScore : 0;
+  const m5Score = m5Analysis?.sufficient ? m5Analysis.structureScore : 0;
 
   let validityStatus: IntradayValidityStatus = 'VALID';
-  let reason = `Price (${currentPrice.toFixed(dec)}) respects the original ${snapshot.dailyBias} bias parameters.`;
+  let reason = `Price (${currentPrice.toFixed(dec)}) respects the original ${snapshot.dailyBias} bias across H1 (${h1Score}), M15 (${m15Score}), and M5 (${m5Score}).`;
 
   if (snapshot.dailyBias === 'INSUFFICIENT DATA') {
     validityStatus = 'WEAKENING';
@@ -864,7 +938,13 @@ export function evaluateIntradayValidity(params: {
       (snapshot.dailyBias.includes('Bearish') && h1Score >= 25)
     ) {
       validityStatus = 'WEAKENING';
-      reason = `1H intraday structure shifted opposite (${h1Score}) against ${snapshot.dailyBias} daily bias while invalidation (${invPrice.toFixed(dec)}) remains intact.`;
+      reason = `1H structure shifted opposite (${h1Score}) alongside M15 (${m15Score}) / M5 (${m5Score}) while invalidation (${invPrice.toFixed(dec)}) remains intact.`;
+    } else if (
+      (snapshot.dailyBias.includes('Bullish') && m15Score <= -30 && m5Score <= -25) ||
+      (snapshot.dailyBias.includes('Bearish') && m15Score >= 30 && m5Score >= 25)
+    ) {
+      validityStatus = 'WEAKENING';
+      reason = `Intraday M15 (${m15Score}) & M5 (${m5Score}) structure shifted counter-trend against ${snapshot.dailyBias} bias; watch invalidation at ${invPrice.toFixed(dec)}.`;
     }
   }
 
@@ -881,6 +961,7 @@ export function evaluateIntradayValidity(params: {
     validityStatus,
     h1Score,
     m15Score,
+    m5Score,
     reason,
   };
 }

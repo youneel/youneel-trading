@@ -46,8 +46,24 @@ export interface StructureEvent {
   invalidationCondition: string;
 }
 
+export type InstitutionalLiquidityType =
+  | 'PDH'
+  | 'PDL'
+  | 'PWH'
+  | 'PWL'
+  | 'SESSION_HIGH'
+  | 'SESSION_LOW'
+  | 'EQH'
+  | 'EQL'
+  | 'SWING_BSL'
+  | 'SWING_SSL';
+
 export interface LiquidityPool {
   kind: 'BSL' | 'SSL' | 'EQH' | 'EQL';
+  label?: string;
+  liquidityType?: InstitutionalLiquidityType;
+  touches?: number;
+  priority?: number;
   price: number;
   upperBound?: number;
   lowerBound?: number;
@@ -59,6 +75,8 @@ export interface LiquidityPool {
 
 export interface LiquiditySweepEvent {
   side: 'BSL_SWEEP' | 'SSL_SWEEP';
+  label?: string;
+  displacementConfirmed?: boolean;
   sweptLevel: number;
   wickExtreme: number;
   closePrice: number;
@@ -760,108 +778,486 @@ export function analyzeTimeframe(
     }
   }
 
-  // 5. Liquidity Pools (BSL / SSL / Equal Highs / Equal Lows) & Liquidity Sweeps
-  const liquidityPools: LiquidityPool[] = [];
+  // 5. Institutional Liquidity Pools (PDH/PDL, PWH/PWL, Session H/L, Clustered EQH/EQL, Swing BSL/SSL) & Sweeps
+  const rawPools: LiquidityPool[] = [];
   const liquiditySweeps: LiquiditySweepEvent[] = [];
 
   const swingHighs = swings.filter((s) => s.kind === 'high');
   const swingLows = swings.filter((s) => s.kind === 'low');
 
-  // Un-swept swing highs above latest price => BSL
-  for (const sh of swingHighs) {
-    const laterCandles = candles.slice(sh.index + 1);
-    const sweptCandle = laterCandles.find((lc) => lc.high > sh.price);
-    if (!sweptCandle && sh.price > latestPrice) {
-      liquidityPools.push({
+  const nyDateFmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  const nyHourFmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    hour12: false,
+    hour: '2-digit',
+  });
+  const getNyDateStr = (sec: number) => nyDateFmt.format(new Date(sec * 1000));
+  const getNyHour = (sec: number) => {
+    const h = Number(nyHourFmt.format(new Date(sec * 1000)));
+    return Number.isFinite(h) ? (h === 24 ? 0 : h) : 0;
+  };
+  const getIsoWeekKey = (sec: number) => {
+    const d = new Date(sec * 1000);
+    const utc = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    const dayNum = utc.getUTCDay() || 7;
+    utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil(((utc.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+    return `${utc.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+  };
+
+  const recentWindowStartIdx = Math.max(0, candles.length - 18);
+  const recentWindowStartSec = candles[recentWindowStartIdx]?.time ?? 0;
+
+  const hasDisplacementAfterOrOn = (barIdx: number, dir: 'bullish' | 'bearish'): boolean => {
+    const bar = candles[barIdx];
+    if (!bar) return false;
+    const range = bar.high - bar.low;
+    const body = Math.abs(bar.close - bar.open);
+    const wickReject =
+      dir === 'bearish'
+        ? bar.high - Math.max(bar.open, bar.close) >= range * 0.35 && bar.close <= bar.open
+        : Math.min(bar.open, bar.close) - bar.low >= range * 0.35 && bar.close >= bar.open;
+    const dispMatch = displacements.some(
+      (d) =>
+        d.direction === dir &&
+        Math.abs(new Date(d.timestamp).getTime() / 1000 - bar.time) <= Math.max(3600, (candles[1]?.time - candles[0]?.time || 3600) * 3)
+    );
+    const nextBar = candles[barIdx + 1];
+    const followThrough =
+      nextBar &&
+      (dir === 'bearish'
+        ? nextBar.close < nextBar.open && nextBar.close < bar.low
+        : nextBar.close > nextBar.open && nextBar.close > bar.high);
+    return Boolean(dispMatch || followThrough || (wickReject && body >= range * 0.15));
+  };
+
+  const evaluateStructuralLevel = (params: {
+    levelPrice: number;
+    side: 'high' | 'low';
+    kind: 'BSL' | 'SSL';
+    liquidityType: InstitutionalLiquidityType;
+    label: string;
+    sweepLabel: string;
+    priority: number;
+    originIndex: number;
+    originTimestamp: string;
+    touches?: number;
+  }) => {
+    const {
+      levelPrice,
+      side,
+      kind,
+      liquidityType,
+      label,
+      sweepLabel,
+      priority,
+      originIndex,
+      originTimestamp,
+      touches,
+    } = params;
+    const later = candles.slice(originIndex + 1);
+    if (side === 'high') {
+      const firstRaidIdxRel = later.findIndex((lc) => lc.high > levelPrice);
+      const anyCloseAbove = later.some((lc) => lc.close > levelPrice);
+      if (firstRaidIdxRel === -1 && levelPrice > latestPrice) {
+        rawPools.push({
+          kind,
+          label,
+          liquidityType,
+          touches,
+          priority,
+          price: roundPrice(levelPrice, symbol),
+          timeframe,
+          timestamp: originTimestamp,
+          status: 'RESTING',
+          invalidationCondition: `Buy-side stops raided above ${levelPrice.toFixed(dec)}`,
+        });
+      } else if (firstRaidIdxRel !== -1) {
+        const raidIdx = originIndex + 1 + firstRaidIdxRel;
+        const raidCandle = candles[raidIdx];
+        if (!anyCloseAbove && raidCandle.close < levelPrice && raidCandle.time >= recentWindowStartSec) {
+          liquiditySweeps.push({
+            side: 'BSL_SWEEP',
+            label: sweepLabel,
+            displacementConfirmed: hasDisplacementAfterOrOn(raidIdx, 'bearish'),
+            sweptLevel: roundPrice(levelPrice, symbol),
+            wickExtreme: roundPrice(raidCandle.high, symbol),
+            closePrice: roundPrice(raidCandle.close, symbol),
+            timeframe,
+            timestamp: new Date(raidCandle.time * 1000).toISOString(),
+            status: latestPrice > raidCandle.high ? 'INVALIDATED' : 'CONFIRMED',
+            invalidationCondition: `Acceptance / close above sweep high (${raidCandle.high.toFixed(dec)})`,
+          });
+        }
+      }
+    } else {
+      const firstRaidIdxRel = later.findIndex((lc) => lc.low < levelPrice);
+      const anyCloseBelow = later.some((lc) => lc.close < levelPrice);
+      if (firstRaidIdxRel === -1 && levelPrice < latestPrice) {
+        rawPools.push({
+          kind,
+          label,
+          liquidityType,
+          touches,
+          priority,
+          price: roundPrice(levelPrice, symbol),
+          timeframe,
+          timestamp: originTimestamp,
+          status: 'RESTING',
+          invalidationCondition: `Sell-side stops raided below ${levelPrice.toFixed(dec)}`,
+        });
+      } else if (firstRaidIdxRel !== -1) {
+        const raidIdx = originIndex + 1 + firstRaidIdxRel;
+        const raidCandle = candles[raidIdx];
+        if (!anyCloseBelow && raidCandle.close > levelPrice && raidCandle.time >= recentWindowStartSec) {
+          liquiditySweeps.push({
+            side: 'SSL_SWEEP',
+            label: sweepLabel,
+            displacementConfirmed: hasDisplacementAfterOrOn(raidIdx, 'bullish'),
+            sweptLevel: roundPrice(levelPrice, symbol),
+            wickExtreme: roundPrice(raidCandle.low, symbol),
+            closePrice: roundPrice(raidCandle.close, symbol),
+            timeframe,
+            timestamp: new Date(raidCandle.time * 1000).toISOString(),
+            status: latestPrice < raidCandle.low ? 'INVALIDATED' : 'CONFIRMED',
+            invalidationCondition: `Acceptance / close below sweep low (${raidCandle.low.toFixed(dec)})`,
+          });
+        }
+      }
+    }
+  };
+
+  // 5A. Previous Day High / Low (PDH / PDL) & Previous Week High / Low (PWH / PWL)
+  if (timeframe === 'D1' && candles.length >= 3) {
+    const prevDay = candles[candles.length - 2];
+    const prevTs = new Date(prevDay.time * 1000).toISOString();
+    evaluateStructuralLevel({
+      levelPrice: prevDay.high,
+      side: 'high',
+      kind: 'BSL',
+      liquidityType: 'PDH',
+      label: 'PDH (Prev Day High) BSL',
+      sweepLabel: 'PDH Stop Hunt',
+      priority: 100,
+      originIndex: candles.length - 2,
+      originTimestamp: prevTs,
+    });
+    evaluateStructuralLevel({
+      levelPrice: prevDay.low,
+      side: 'low',
+      kind: 'SSL',
+      liquidityType: 'PDL',
+      label: 'PDL (Prev Day Low) SSL',
+      sweepLabel: 'PDL Stop Hunt',
+      priority: 100,
+      originIndex: candles.length - 2,
+      originTimestamp: prevTs,
+    });
+  }
+
+  if (timeframe === 'D1' || timeframe === 'H4' || timeframe === 'H1') {
+    const weekMap = new Map<string, { high: number; low: number; lastIdx: number; ts: string }>();
+    candles.forEach((c, idx) => {
+      const wk = getIsoWeekKey(c.time);
+      const existing = weekMap.get(wk);
+      if (!existing) {
+        weekMap.set(wk, { high: c.high, low: c.low, lastIdx: idx, ts: new Date(c.time * 1000).toISOString() });
+      } else {
+        existing.high = Math.max(existing.high, c.high);
+        existing.low = Math.min(existing.low, c.low);
+        existing.lastIdx = idx;
+        existing.ts = new Date(c.time * 1000).toISOString();
+      }
+    });
+    const weeks = Array.from(weekMap.entries());
+    if (weeks.length >= 2) {
+      const prevWk = weeks[weeks.length - 2][1];
+      evaluateStructuralLevel({
+        levelPrice: prevWk.high,
+        side: 'high',
         kind: 'BSL',
-        price: sh.price,
-        timeframe,
-        timestamp: sh.timestamp,
-        status: 'RESTING',
-        invalidationCondition: `Swept when price trades above ${sh.price.toFixed(dec)}`,
+        liquidityType: 'PWH',
+        label: 'PWH (Prev Week High) BSL',
+        sweepLabel: 'PWH Sweep',
+        priority: 95,
+        originIndex: prevWk.lastIdx,
+        originTimestamp: prevWk.ts,
       });
-    } else if (sweptCandle && sweptCandle.close < sh.price && sweptCandle.time >= candles[Math.max(0, candles.length - 15)].time) {
-      liquiditySweeps.push({
-        side: 'BSL_SWEEP',
-        sweptLevel: sh.price,
-        wickExtreme: roundPrice(sweptCandle.high, symbol),
-        closePrice: roundPrice(sweptCandle.close, symbol),
-        timeframe,
-        timestamp: new Date(sweptCandle.time * 1000).toISOString(),
-        status: latestPrice > sweptCandle.high ? 'INVALIDATED' : 'CONFIRMED',
-        invalidationCondition: `Acceptance / close above sweep wick high (${sweptCandle.high.toFixed(dec)})`,
-      });
-    }
-  }
-
-  // Un-swept swing lows below latest price => SSL
-  for (const sl of swingLows) {
-    const laterCandles = candles.slice(sl.index + 1);
-    const sweptCandle = laterCandles.find((lc) => lc.low < sl.price);
-    if (!sweptCandle && sl.price < latestPrice) {
-      liquidityPools.push({
+      evaluateStructuralLevel({
+        levelPrice: prevWk.low,
+        side: 'low',
         kind: 'SSL',
-        price: sl.price,
-        timeframe,
-        timestamp: sl.timestamp,
-        status: 'RESTING',
-        invalidationCondition: `Swept when price trades below ${sl.price.toFixed(dec)}`,
-      });
-    } else if (sweptCandle && sweptCandle.close > sl.price && sweptCandle.time >= candles[Math.max(0, candles.length - 15)].time) {
-      liquiditySweeps.push({
-        side: 'SSL_SWEEP',
-        sweptLevel: sl.price,
-        wickExtreme: roundPrice(sweptCandle.low, symbol),
-        closePrice: roundPrice(sweptCandle.close, symbol),
-        timeframe,
-        timestamp: new Date(sweptCandle.time * 1000).toISOString(),
-        status: latestPrice < sweptCandle.low ? 'INVALIDATED' : 'CONFIRMED',
-        invalidationCondition: `Acceptance / close below sweep wick low (${sweptCandle.low.toFixed(dec)})`,
+        liquidityType: 'PWL',
+        label: 'PWL (Prev Week Low) SSL',
+        sweepLabel: 'PWL Sweep',
+        priority: 95,
+        originIndex: prevWk.lastIdx,
+        originTimestamp: prevWk.ts,
       });
     }
   }
 
-  // Equal Highs (EQH) & Equal Lows (EQL)
-  const eqTol = volUnit * 0.25;
-  for (let a = Math.max(0, swingHighs.length - 8); a < swingHighs.length; a++) {
-    for (let b = a + 1; b < swingHighs.length; b++) {
-      if (Math.abs(swingHighs[a].price - swingHighs[b].price) <= eqTol) {
-        const hi = Math.max(swingHighs[a].price, swingHighs[b].price);
-        const lo = Math.min(swingHighs[a].price, swingHighs[b].price);
-        if (hi > latestPrice) {
-          liquidityPools.push({
-            kind: 'EQH',
-            price: roundPrice((hi + lo) / 2, symbol),
-            upperBound: hi,
-            lowerBound: lo,
-            timeframe,
-            timestamp: swingHighs[b].timestamp,
-            status: 'RESTING',
-            invalidationCondition: `Swept above ${hi.toFixed(dec)}`,
-          });
+  if (timeframe === 'H4' || timeframe === 'H1' || timeframe === 'M15' || timeframe === 'M5') {
+    const dayMap = new Map<string, { high: number; low: number; lastIdx: number; ts: string }>();
+    candles.forEach((c, idx) => {
+      const dk = getNyDateStr(c.time);
+      const existing = dayMap.get(dk);
+      if (!existing) {
+        dayMap.set(dk, { high: c.high, low: c.low, lastIdx: idx, ts: new Date(c.time * 1000).toISOString() });
+      } else {
+        existing.high = Math.max(existing.high, c.high);
+        existing.low = Math.min(existing.low, c.low);
+        existing.lastIdx = idx;
+        existing.ts = new Date(c.time * 1000).toISOString();
+      }
+    });
+    const days = Array.from(dayMap.entries());
+    if (days.length >= 2) {
+      const prevDay = days[days.length - 2][1];
+      evaluateStructuralLevel({
+        levelPrice: prevDay.high,
+        side: 'high',
+        kind: 'BSL',
+        liquidityType: 'PDH',
+        label: 'PDH (Prev Day High) BSL',
+        sweepLabel: 'PDH Stop Hunt',
+        priority: 100,
+        originIndex: prevDay.lastIdx,
+        originTimestamp: prevDay.ts,
+      });
+      evaluateStructuralLevel({
+        levelPrice: prevDay.low,
+        side: 'low',
+        kind: 'SSL',
+        liquidityType: 'PDL',
+        label: 'PDL (Prev Day Low) SSL',
+        sweepLabel: 'PDL Stop Hunt',
+        priority: 100,
+        originIndex: prevDay.lastIdx,
+        originTimestamp: prevDay.ts,
+      });
+    }
+  }
+
+  // 5B. Killzone / Session Highs & Lows on Intraday Timeframes (H1, M15, M5)
+  if (timeframe === 'H1' || timeframe === 'M15' || timeframe === 'M5') {
+    const sessions: Array<{ name: string; matchHour: (h: number) => boolean }> = [
+      { name: 'Asian Session', matchHour: (h) => h >= 19 || h < 1 },
+      { name: 'London Session', matchHour: (h) => h >= 2 && h <= 5 },
+      { name: 'NY AM Session', matchHour: (h) => h >= 7 && h <= 11 },
+    ];
+    for (const sess of sessions) {
+      let currentBlock: { high: number; low: number; lastIdx: number; ts: string } | null = null;
+      let latestCompleted: { high: number; low: number; lastIdx: number; ts: string } | null = null;
+      for (let i = Math.max(0, candles.length - 180); i < candles.length; i++) {
+        const c = candles[i];
+        const h = getNyHour(c.time);
+        if (sess.matchHour(h)) {
+          if (!currentBlock) {
+            currentBlock = { high: c.high, low: c.low, lastIdx: i, ts: new Date(c.time * 1000).toISOString() };
+          } else {
+            currentBlock.high = Math.max(currentBlock.high, c.high);
+            currentBlock.low = Math.min(currentBlock.low, c.low);
+            currentBlock.lastIdx = i;
+            currentBlock.ts = new Date(c.time * 1000).toISOString();
+          }
+        } else if (currentBlock) {
+          latestCompleted = currentBlock;
+          currentBlock = null;
         }
+      }
+      if (latestCompleted && latestCompleted.lastIdx < candles.length - 1) {
+        evaluateStructuralLevel({
+          levelPrice: latestCompleted.high,
+          side: 'high',
+          kind: 'BSL',
+          liquidityType: 'SESSION_HIGH',
+          label: `${sess.name} High BSL`,
+          sweepLabel: `${sess.name} High Sweep`,
+          priority: 82,
+          originIndex: latestCompleted.lastIdx,
+          originTimestamp: latestCompleted.ts,
+        });
+        evaluateStructuralLevel({
+          levelPrice: latestCompleted.low,
+          side: 'low',
+          kind: 'SSL',
+          liquidityType: 'SESSION_LOW',
+          label: `${sess.name} Low SSL`,
+          sweepLabel: `${sess.name} Low Sweep`,
+          priority: 82,
+          originIndex: latestCompleted.lastIdx,
+          originTimestamp: latestCompleted.ts,
+        });
       }
     }
   }
-  for (let a = Math.max(0, swingLows.length - 8); a < swingLows.length; a++) {
-    for (let b = a + 1; b < swingLows.length; b++) {
-      if (Math.abs(swingLows[a].price - swingLows[b].price) <= eqTol) {
-        const hi = Math.max(swingLows[a].price, swingLows[b].price);
-        const lo = Math.min(swingLows[a].price, swingLows[b].price);
-        if (lo < latestPrice) {
-          liquidityPools.push({
-            kind: 'EQL',
-            price: roundPrice((hi + lo) / 2, symbol),
-            upperBound: hi,
-            lowerBound: lo,
-            timeframe,
-            timestamp: swingLows[b].timestamp,
-            status: 'RESTING',
-            invalidationCondition: `Swept below ${lo.toFixed(dec)}`,
-          });
+
+  // 5C. Clustered Equal Highs (EQH) & Equal Lows (EQL) — tight ATR tolerance (0.14 * ATR)
+  const eqTol = volUnit * 0.14;
+  const clusterEqualSwings = (points: SwingPoint[], side: 'high' | 'low') => {
+    const recent = points.slice(-12);
+    const used = new Set<number>();
+    for (let i = 0; i < recent.length; i++) {
+      if (used.has(i)) continue;
+      const group: SwingPoint[] = [recent[i]];
+      for (let j = i + 1; j < recent.length; j++) {
+        if (used.has(j)) continue;
+        if (recent[j].index - group[group.length - 1].index < 3) continue;
+        if (Math.abs(recent[j].price - recent[i].price) <= eqTol) {
+          group.push(recent[j]);
+          used.add(j);
+        }
+      }
+      if (group.length >= 2) {
+        used.add(i);
+        const hi = Math.max(...group.map((g) => g.price));
+        const lo = Math.min(...group.map((g) => g.price));
+        const avg = roundPrice((hi + lo) / 2, symbol);
+        const lastPt = group[group.length - 1];
+        const later = candles.slice(lastPt.index + 1);
+        if (side === 'high') {
+          const sweptBarIdxRel = later.findIndex((lc) => lc.high > hi);
+          const closedAbove = later.some((lc) => lc.close > hi);
+          if (sweptBarIdxRel === -1 && hi > latestPrice) {
+            rawPools.push({
+              kind: 'EQH',
+              label: `${group.length}x Equal Highs (EQH)`,
+              liquidityType: 'EQH',
+              touches: group.length,
+              priority: 90,
+              price: avg,
+              upperBound: roundPrice(hi, symbol),
+              lowerBound: roundPrice(lo, symbol),
+              timeframe,
+              timestamp: lastPt.timestamp,
+              status: 'RESTING',
+              invalidationCondition: `Stop cluster swept above ${hi.toFixed(dec)}`,
+            });
+          } else if (sweptBarIdxRel !== -1 && !closedAbove) {
+            const raidIdx = lastPt.index + 1 + sweptBarIdxRel;
+            const raidBar = candles[raidIdx];
+            if (raidBar && raidBar.close < hi && raidBar.time >= recentWindowStartSec) {
+              liquiditySweeps.push({
+                side: 'BSL_SWEEP',
+                label: `${group.length}x EQH Liquidity Sweep`,
+                displacementConfirmed: hasDisplacementAfterOrOn(raidIdx, 'bearish'),
+                sweptLevel: roundPrice(hi, symbol),
+                wickExtreme: roundPrice(raidBar.high, symbol),
+                closePrice: roundPrice(raidBar.close, symbol),
+                timeframe,
+                timestamp: new Date(raidBar.time * 1000).toISOString(),
+                status: latestPrice > raidBar.high ? 'INVALIDATED' : 'CONFIRMED',
+                invalidationCondition: `Acceptance above EQH raid high (${raidBar.high.toFixed(dec)})`,
+              });
+            }
+          }
+        } else {
+          const sweptBarIdxRel = later.findIndex((lc) => lc.low < lo);
+          const closedBelow = later.some((lc) => lc.close < lo);
+          if (sweptBarIdxRel === -1 && lo < latestPrice) {
+            rawPools.push({
+              kind: 'EQL',
+              label: `${group.length}x Equal Lows (EQL)`,
+              liquidityType: 'EQL',
+              touches: group.length,
+              priority: 90,
+              price: avg,
+              upperBound: roundPrice(hi, symbol),
+              lowerBound: roundPrice(lo, symbol),
+              timeframe,
+              timestamp: lastPt.timestamp,
+              status: 'RESTING',
+              invalidationCondition: `Stop cluster swept below ${lo.toFixed(dec)}`,
+            });
+          } else if (sweptBarIdxRel !== -1 && !closedBelow) {
+            const raidIdx = lastPt.index + 1 + sweptBarIdxRel;
+            const raidBar = candles[raidIdx];
+            if (raidBar && raidBar.close > lo && raidBar.time >= recentWindowStartSec) {
+              liquiditySweeps.push({
+                side: 'SSL_SWEEP',
+                label: `${group.length}x EQL Liquidity Sweep`,
+                displacementConfirmed: hasDisplacementAfterOrOn(raidIdx, 'bullish'),
+                sweptLevel: roundPrice(lo, symbol),
+                wickExtreme: roundPrice(raidBar.low, symbol),
+                closePrice: roundPrice(raidBar.close, symbol),
+                timeframe,
+                timestamp: new Date(raidBar.time * 1000).toISOString(),
+                status: latestPrice < raidBar.low ? 'INVALIDATED' : 'CONFIRMED',
+                invalidationCondition: `Acceptance below EQL raid low (${raidBar.low.toFixed(dec)})`,
+              });
+            }
+          }
         }
       }
     }
+  };
+  clusterEqualSwings(swingHighs, 'high');
+  clusterEqualSwings(swingLows, 'low');
+
+  // 5D. Un-swept Major Swing Highs (BSL) & Swing Lows (SSL)
+  for (const sh of swingHighs) {
+    evaluateStructuralLevel({
+      levelPrice: sh.price,
+      side: 'high',
+      kind: 'BSL',
+      liquidityType: 'SWING_BSL',
+      label: `Swing High (${sh.structureLabel}) BSL`,
+      sweepLabel: `Swing High BSL Sweep`,
+      priority: sh.structureLabel === 'HH' ? 75 : 65,
+      originIndex: sh.index,
+      originTimestamp: sh.timestamp,
+    });
+  }
+  for (const sl of swingLows) {
+    evaluateStructuralLevel({
+      levelPrice: sl.price,
+      side: 'low',
+      kind: 'SSL',
+      liquidityType: 'SWING_SSL',
+      label: `Swing Low (${sl.structureLabel}) SSL`,
+      sweepLabel: `Swing Low SSL Sweep`,
+      priority: sl.structureLabel === 'LL' ? 75 : 65,
+      originIndex: sl.index,
+      originTimestamp: sl.timestamp,
+    });
+  }
+
+  // Deduplicate overlapping resting pools keeping highest structural priority & closest levels
+  const dedupeTolerance = Math.max(volUnit * 0.12, latestPrice * 0.00035);
+  const sortedByPriorityThenProximity = [...rawPools].sort((a, b) => {
+    const pDiff = (b.priority ?? 50) - (a.priority ?? 50);
+    if (pDiff !== 0) return pDiff;
+    return Math.abs(a.price - latestPrice) - Math.abs(b.price - latestPrice);
+  });
+  const liquidityPools: LiquidityPool[] = [];
+  for (const pool of sortedByPriorityThenProximity) {
+    const isBuySide = pool.kind === 'BSL' || pool.kind === 'EQH';
+    const clash = liquidityPools.some(
+      (existing) =>
+        (existing.kind === 'BSL' || existing.kind === 'EQH') === isBuySide &&
+        Math.abs(existing.price - pool.price) <= dedupeTolerance
+    );
+    if (!clash) {
+      liquidityPools.push(pool);
+    }
+  }
+
+  // Deduplicate sweeps at near-identical price/timestamp
+  const dedupedSweeps: LiquiditySweepEvent[] = [];
+  for (const sw of [...liquiditySweeps].sort(
+    (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+  )) {
+    const exists = dedupedSweeps.some(
+      (x) => x.side === sw.side && Math.abs(x.sweptLevel - sw.sweptLevel) <= dedupeTolerance
+    );
+    if (!exists) dedupedSweeps.push(sw);
   }
 
   // 6. Premium / Equilibrium / Discount dealing range over recent 40 bars
@@ -1015,8 +1411,10 @@ export function analyzeTimeframe(
     latestBOS,
     latestCHoCH,
     latestMSS,
-    liquidityPools: liquidityPools.slice(-12),
-    liquiditySweeps: liquiditySweeps.slice(-6),
+    liquidityPools: liquidityPools
+      .sort((a, b) => Math.abs(a.price - latestPrice) - Math.abs(b.price - latestPrice))
+      .slice(0, 14),
+    liquiditySweeps: dedupedSweeps.slice(0, 8),
     fairValueGaps: fairValueGaps.filter((f) => f.status !== 'INVALIDATED').slice(-8),
     orderBlocks: orderBlocks.filter((o) => o.status !== 'INVALIDATED').slice(-8),
     displacements: displacements.slice(-6),

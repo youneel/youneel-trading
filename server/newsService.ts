@@ -68,11 +68,11 @@ function classifyArticle(
   const isUsYieldsOrMacro = /\b(treasury yield|treasury yields|10-year yield|2-year yield|real yield|u\.s\. gdp|u\.s\. retail sales|ism manufacturing|ism services|u\.s\. inflation|bls|bureau of labor)\b/.test(text);
 
   const isGoldOrMetals = /\b(gold|xau|xauusd|bullion|precious metal|silver|xagusd|gold price|gold futures|spot gold|barrick|newmont|gold miner|gld|comex gold|hard assets)\b/.test(text);
-  const isNasdaqTech = /\b(nasdaq|us100|ndx|nvidia|nvda|apple|aapl|microsoft|msft|alphabet|googl|amazon|amzn|meta|tesla|tsla|broadcom|amd|semiconductor|chipmaker|ai trade|ai stock|big tech|tech stock)\b/.test(text);
-  const isDowOrSp500 = /\b(dow jones|us30|djia|s&p 500|spx|wall street|u\.s\. stocks|us equities|stock futures|equity market|stocks fall|stocks rally|stocks slide)\b/.test(text);
+  const isNasdaqTech = /\b(nasdaq|us100|ndx|nvidia|nvda|apple|aapl|microsoft|msft|alphabet|googl|amazon|amzn|meta|tesla|tsla|broadcom|amd|semiconductor|chipmaker|ai trade|ai stock|big tech|tech stock|qqq)\b/.test(text);
+  const isDowOrSp500 = /\b(dow jones|dow\b|us30|djia|s&p 500|spx|wall street|u\.s\. stocks|us equities|stock futures|equity market|stocks fall|stocks rally|stocks slide|stocks rise)\b/.test(text);
   const isEuro = /\b(euro\b|eur\/usd|eurusd|eurozone|ecb|european central bank|lagarde|knot)\b/.test(text);
-  const isPound = /\b(pound|sterling|gbp\/usd|gbpusd|bank of england|boe|uk inflation|uk economy|britain)\b/.test(text);
-  const isYen = /\b(yen\b|usd\/jpy|usdjpy|bank of japan|boj|tokyo inflation|japan rate|ueda)\b/.test(text);
+  const isPound = /\b(pound|sterling|gbp\/usd|gbpusd|bank of england|boe|uk inflation|uk economy|britain|gilt|ftse)\b/.test(text);
+  const isYen = /\b(yen\b|usd\/jpy|usdjpy|bank of japan|boj|tokyo inflation|japan rate|ueda|jgb|japanese yen)\b/.test(text);
   const isUsdDollar = /\b(u\.s\. dollar|us dollar|dollar index|dxy|greenback|fx market|currency market|currencies)\b/.test(text);
   const isOilEnergy = /\b(crude oil|oil price|oil prices|wti|brent|usoil|opec|opec\+|hormuz|oil tanker|tankers|heating oil|diesel|gasoline|natural gas|energy supply|energy market|refinery|barrels per day|oil output)\b/.test(text);
   const isCommodities = /\b(commodity|commodities|copper|metals market|metals\b)\b/.test(text);
@@ -90,6 +90,9 @@ function classifyArticle(
     marketSet.add('US_INDICES');
     if (isNasdaqTech) assetSet.add('NASDAQ');
     if (isDowOrSp500) assetSet.add('US30');
+    if (isDowOrSp500 && /\b(wall street|u\.s\. stocks|stock futures|s&p 500|equity market)\b/.test(text)) {
+      assetSet.add('NASDAQ');
+    }
     if (marketSet.has('US_INDICES') && !assetSet.has('NASDAQ') && !assetSet.has('US30')) {
       assetSet.add('NASDAQ');
     }
@@ -101,6 +104,7 @@ function classifyArticle(
     if (isYen) assetSet.add('USDJPY');
     if (isUsdDollar && !isEuro && !isPound && !isYen) {
       assetSet.add('EURUSD');
+      assetSet.add('GBPUSD');
       assetSet.add('USDJPY');
     }
   }
@@ -119,8 +123,13 @@ function classifyArticle(
     if (isFomc || isCpi || isPpi || isNfp || isUsYieldsOrMacro) {
       assetSet.add('XAUUSD');
       assetSet.add('NASDAQ');
+      assetSet.add('US30');
       assetSet.add('EURUSD');
+      assetSet.add('GBPUSD');
       assetSet.add('USDJPY');
+      if (isFomc || isCpi) {
+        assetSet.add('BTCUSD');
+      }
     }
     if (/\b(treasury|yield|fed|fomc|cpi|nfp|ppi|wholesale prices)\b/.test(titleLower)) {
       if (isUsdDollar || /\b(fed|fomc|cpi|nfp)\b/.test(titleLower)) marketSet.add('FOREX');
@@ -134,14 +143,21 @@ function classifyArticle(
     if (looksFinancial) {
       marketSet.add(feedHint.marketHint);
       if (feedHint.marketHint === 'GOLD') assetSet.add('XAUUSD');
-      else if (feedHint.marketHint === 'US_INDICES') assetSet.add('NASDAQ');
-      else if (feedHint.marketHint === 'FOREX') assetSet.add('EURUSD');
-      else if (feedHint.marketHint === 'OIL_COMMODITIES') assetSet.add('USOIL');
+      else if (feedHint.marketHint === 'US_INDICES') {
+        assetSet.add('NASDAQ');
+        assetSet.add('US30');
+      } else if (feedHint.marketHint === 'FOREX') {
+        assetSet.add('EURUSD');
+        assetSet.add('GBPUSD');
+        assetSet.add('USDJPY');
+      } else if (feedHint.marketHint === 'OIL_COMMODITIES') assetSet.add('USOIL');
       else if (feedHint.marketHint === 'CRYPTO') assetSet.add('BTCUSD');
       else if (feedHint.marketHint === 'US_MACRO') {
         assetSet.add('XAUUSD');
         assetSet.add('NASDAQ');
+        assetSet.add('US30');
         assetSet.add('EURUSD');
+        assetSet.add('USDJPY');
       }
     }
   }
@@ -203,7 +219,7 @@ function classifyArticle(
     marketCategory: primary,
     marketCategories: Array.from(marketSet),
     displayCategory,
-    relatedInstruments: Array.from(assetSet).slice(0, 5),
+    relatedInstruments: Array.from(assetSet),
     impactLevel,
     macroEventLink,
   };
@@ -371,70 +387,79 @@ function computeCategoryCounts(items: RealNewsItem[]): Record<'ALL' | MarketNews
 }
 
 function buildBalancedMultiMarketWire(candidates: RealNewsItem[]): RealNewsItem[] {
-  const byCategory: Record<MarketNewsCategory, RealNewsItem[]> = {
-    GOLD: [],
-    US_INDICES: [],
-    FOREX: [],
-    OIL_COMMODITIES: [],
-    US_MACRO: [],
-    CRYPTO: [],
-  };
-
-  const sorted = deduplicateItems(candidates).sort(
+  const deduped = deduplicateItems(candidates).sort(
     (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
   );
 
-  for (const item of sorted) {
-    byCategory[item.marketCategory].push(item);
-  }
+  const presentCandidates = deduped.filter((item) => item.ageHours <= 24);
+  const earlierCandidates = deduped.filter((item) => item.ageHours > 24);
 
-  // Guarantee balanced representation across ALL markets instead of letting high-volume crypto wires crowd out Gold/Indices/Forex/Oil
-  const quotas: Record<MarketNewsCategory, number> = {
+  const interleaveBucket = (items: RealNewsItem[], quotas: Record<MarketNewsCategory, number>) => {
+    const byCategory: Record<MarketNewsCategory, RealNewsItem[]> = {
+      GOLD: [],
+      US_INDICES: [],
+      FOREX: [],
+      OIL_COMMODITIES: [],
+      US_MACRO: [],
+      CRYPTO: [],
+    };
+    for (const item of items) {
+      byCategory[item.marketCategory].push(item);
+    }
+    const roundOrder: MarketNewsCategory[] = [
+      'GOLD',
+      'US_INDICES',
+      'FOREX',
+      'OIL_COMMODITIES',
+      'US_MACRO',
+      'CRYPTO',
+    ];
+    const buckets = new Map<MarketNewsCategory, RealNewsItem[]>();
+    for (const cat of roundOrder) {
+      buckets.set(cat, byCategory[cat].slice(0, quotas[cat]));
+    }
+    const out: RealNewsItem[] = [];
+    const usedIds = new Set<string>();
+    let added = true;
+    let round = 0;
+    while (added && round < 10) {
+      added = false;
+      for (const cat of roundOrder) {
+        const list = buckets.get(cat) || [];
+        if (round < list.length) {
+          const item = list[round];
+          if (!usedIds.has(item.id)) {
+            usedIds.add(item.id);
+            out.push(item);
+          }
+          added = true;
+        }
+      }
+      round++;
+    }
+    return out;
+  };
+
+  // Guarantee balanced representation for Present Session (<=24h) first, then Earlier Wire (24h-72h)
+  const presentWire = interleaveBucket(presentCandidates, {
     GOLD: 7,
     US_INDICES: 8,
     FOREX: 7,
     OIL_COMMODITIES: 7,
     US_MACRO: 7,
     CRYPTO: 5,
-  };
+  });
 
-  // Round-robin interleave non-crypto & macro leaders first so top headlines across home & news reflect true multi-asset coverage
-  const roundOrder: MarketNewsCategory[] = [
-    'GOLD',
-    'US_INDICES',
-    'FOREX',
-    'OIL_COMMODITIES',
-    'US_MACRO',
-    'CRYPTO',
-  ];
+  const earlierWire = interleaveBucket(earlierCandidates, {
+    GOLD: 3,
+    US_INDICES: 3,
+    FOREX: 3,
+    OIL_COMMODITIES: 3,
+    US_MACRO: 4,
+    CRYPTO: 2,
+  });
 
-  const buckets = new Map<MarketNewsCategory, RealNewsItem[]>();
-  for (const cat of roundOrder) {
-    buckets.set(cat, byCategory[cat].slice(0, quotas[cat]));
-  }
-
-  const interleaved: RealNewsItem[] = [];
-  const usedIds = new Set<string>();
-  let added = true;
-  let round = 0;
-
-  while (added && round < 10) {
-    added = false;
-    for (const cat of roundOrder) {
-      const list = buckets.get(cat) || [];
-      if (round < list.length) {
-        const item = list[round];
-        if (!usedIds.has(item.id)) {
-          usedIds.add(item.id);
-          interleaved.push(item);
-        }
-        added = true;
-      }
-    }
-    round++;
-  }
-
-  return interleaved;
+  return [...presentWire, ...earlierWire];
 }
 
 export async function fetchVerifiedTodayNews(): Promise<{
@@ -445,8 +470,12 @@ export async function fetchVerifiedTodayNews(): Promise<{
 }> {
   const now = Date.now();
   if (newsCache && now - newsCache.fetchedAt < NEWS_TTL_MS) {
+    const refreshedAges = newsCache.items.map((item) => {
+      const { freshness, ageHours } = computeFreshnessAndAge(item.publishedAt);
+      return { ...item, freshness, ageHours };
+    });
     return {
-      news: newsCache.items,
+      news: refreshedAges,
       sourcesActive: newsCache.sourcesActive,
       categoryCounts: newsCache.categoryCounts,
       lastFetched: new Date(newsCache.fetchedAt).toISOString(),

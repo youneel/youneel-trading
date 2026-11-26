@@ -761,6 +761,32 @@ export interface Translations {
   resetMarketFiltersBtn: string;
   openMacroBreakdownBtn: string;
   macroReleaseConnectedLabel: string;
+  presentNewsSectionTitle: string;
+  presentNewsSectionDesc: string;
+  presentNewsCountSuffix: string;
+  earlierWireSectionTitle: string;
+  noPresentNewsForFilter: string;
+  lastSyncedLabel: string;
+  timezoneLabel: string;
+  selectTimezoneAria: string;
+  topNewsSpotlightLabel: string;
+  topNewsForMarketPrefix: string;
+  clickForAnalystView: string;
+  analystModalTitle: string;
+  analystFocusMarketLabel: string;
+  analystAllMarketsLabel: string;
+  analystMechanismLabel: string;
+  analystConsensusNote: string;
+  macroScheduleTitle: string;
+  macroScheduleSubtitle: string;
+  viewFullMacroDetails: string;
+  selectTargetMarketLabel: string;
+  allMarketsOption: string;
+  openAnalystWindowBtn: string;
+  presentSessionOnlyBadge: string;
+  intradayPrecisionTitle: string;
+  liquidityDistanceLabel: string;
+  liquidityDisplacementBadge: string;
 }
 
 export const translations: Record<Language, Translations> = {
@@ -1513,6 +1539,32 @@ export const translations: Record<Language, Translations> = {
     resetMarketFiltersBtn: 'Show ALL MARKETS',
     openMacroBreakdownBtn: 'Open CPI • FOMC • PPI • NFP Analysis',
     macroReleaseConnectedLabel: 'Connected US Macro Release',
+    presentNewsSectionTitle: 'News of the Present — Live Session',
+    presentNewsSectionDesc: 'Breaking and active-session market headlines from the last 24 hours, ordered newest first.',
+    presentNewsCountSuffix: 'live headlines',
+    earlierWireSectionTitle: 'Earlier Session Wire (24h – 72h)',
+    noPresentNewsForFilter: 'No breaking headlines published in the last 24 hours for this filter yet.',
+    lastSyncedLabel: 'Updated:',
+    timezoneLabel: 'Timezone',
+    selectTimezoneAria: 'Select your preferred timezone',
+    topNewsSpotlightLabel: 'Top Present Catalyst',
+    topNewsForMarketPrefix: 'Top Market Driver for',
+    clickForAnalystView: 'Click to read what analysts say',
+    analystModalTitle: 'What Analysts Say — Market Impact Breakdown',
+    analystFocusMarketLabel: 'Focused Market Effect',
+    analystAllMarketsLabel: 'Multi-Market Analyst Breakdown',
+    analystMechanismLabel: 'Market Transmission Mechanism',
+    analystConsensusNote: 'Structured analyst breakdown combining verified wire facts and macroeconomic release frameworks.',
+    macroScheduleTitle: 'Key Economic Releases & Effect on Your Market',
+    macroScheduleSubtitle: 'Exact release schedule in your selected timezone and expected effect on',
+    viewFullMacroDetails: 'Full Report',
+    selectTargetMarketLabel: 'Select Your Target Market',
+    allMarketsOption: 'ALL MARKETS',
+    openAnalystWindowBtn: 'What Analysts Say',
+    presentSessionOnlyBadge: 'Present Live Session (D1 · H4 · H1 · M15 · M5)',
+    intradayPrecisionTitle: 'Intraday Execution Breakdown (M15 & M5)',
+    liquidityDistanceLabel: 'Away',
+    liquidityDisplacementBadge: 'Displacement Confirmed',
   },
   ar: {
     brand: 'يونيل للتداول',
@@ -2263,6 +2315,32 @@ export const translations: Record<Language, Translations> = {
     resetMarketFiltersBtn: 'عرض جميع الأسواق',
     openMacroBreakdownBtn: 'فتح تحليل CPI و FOMC و PPI و NFP',
     macroReleaseConnectedLabel: 'مرتبط ببيان اقتصادي أمريكي',
+    presentNewsSectionTitle: 'أخبار الحاضر — الجلسة المباشرة',
+    presentNewsSectionDesc: 'أحدث العناوين المالية الموثقة خلال آخر 24 ساعة للجلسة الحالية، مرتبة من الأحدث إلى الأقدم.',
+    presentNewsCountSuffix: 'أخبار حية',
+    earlierWireSectionTitle: 'أخبار الجلسات السابقة (24 – 72 ساعة)',
+    noPresentNewsForFilter: 'لا توجد عناوين جديدة منشورة خلال آخر 24 ساعة لهذا الفلتر حالياً.',
+    lastSyncedLabel: 'آخر تحديث:',
+    timezoneLabel: 'التوقيت',
+    selectTimezoneAria: 'اختر منطقتك الزمنية المفضلة',
+    topNewsSpotlightLabel: 'أهم خبر مؤثر في الحاضر',
+    topNewsForMarketPrefix: 'أهم محرك مؤثر على',
+    clickForAnalystView: 'اضغط لعرض ما يقوله المحللون في نافذة التحليل',
+    analystModalTitle: 'ما يقوله المحللون — تحليل التأثير المؤسسي',
+    analystFocusMarketLabel: 'التأثير المباشر على السوق المختار',
+    analystAllMarketsLabel: 'رؤية المحللين لباقي الأسواق',
+    analystMechanismLabel: 'آلية انتقال الأثر في السوق',
+    analystConsensusNote: 'تفسير تحليلي مهيكل يجمع بين معطيات الخبر الموثق وقواعد البيانات الاقتصادية الكلية.',
+    macroScheduleTitle: 'مواعيد البيانات الاقتصادية (CPI / FOMC / PPI / NFP) وتأثيرها',
+    macroScheduleSubtitle: 'توقيت الصدور الدقيق حسب منطقتك الزمنية وتوقعات المحللين لتأثيرها على',
+    viewFullMacroDetails: 'التقرير الكامل',
+    selectTargetMarketLabel: 'اختر السوق الذي يهمك',
+    allMarketsOption: 'جميع الأسواق',
+    openAnalystWindowBtn: 'رأي المحللين',
+    presentSessionOnlyBadge: 'جلسة الحاضر المباشرة (D1 · H4 · H1 · M15 · M5)',
+    intradayPrecisionTitle: 'تفصيل التنفيذ اللحظي (M15 و M5)',
+    liquidityDistanceLabel: 'المسافة',
+    liquidityDisplacementBadge: 'مؤكد بالزخم السعري',
   },
 };
 

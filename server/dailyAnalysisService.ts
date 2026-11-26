@@ -408,6 +408,7 @@ function hasInvertedScenarioTargets(snapshot: DailyAnalysisSnapshot): boolean {
 }
 
 function shouldRefreshTodaySnapshot(snapshot: DailyAnalysisSnapshot): boolean {
+  if (snapshot.modelVersion !== 'YOUNEEL-QUANT-v2.1') return true;
   if (hasInvertedScenarioTargets(snapshot)) return true;
   const ageMs = Date.now() - new Date(snapshot.analysisTimestamp).getTime();
   if (!Number.isFinite(ageMs)) return true;
@@ -566,20 +567,23 @@ export async function createOrRefreshIntradayUpdate(
   if (!snap) return null;
 
   try {
-    const [quote, h1Data, m15Data] = await Promise.all([
+    const [quote, h1Data, m15Data, m5Data] = await Promise.all([
       getVerifiedQuote(symbol),
       getVerifiedMarketData(symbol, 'H1').catch(() => null),
       getVerifiedMarketData(symbol, 'M15').catch(() => null),
+      getVerifiedMarketData(symbol, 'M5').catch(() => null),
     ]);
 
     const h1Analysis = h1Data ? analyzeTimeframe(symbol, 'H1', h1Data.candles) : null;
     const m15Analysis = m15Data ? analyzeTimeframe(symbol, 'M15', m15Data.candles) : null;
+    const m5Analysis = m5Data ? analyzeTimeframe(symbol, 'M5', m5Data.candles) : null;
 
     const update = evaluateIntradayValidity({
       snapshot: snap,
       currentPrice: quote.price,
       h1Analysis,
       m15Analysis,
+      m5Analysis,
     });
 
     const list = store.intradayUpdates[snap.id] ? [...store.intradayUpdates[snap.id]] : [];

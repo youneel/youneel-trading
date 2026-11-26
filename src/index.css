@@ -93,9 +93,25 @@
   animation: navPop 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes spotlightGlow {
+  0%, 100% {
+    border-color: rgba(16, 185, 129, 0.24);
+    box-shadow: 0 2px 16px -4px rgba(16, 185, 129, 0.06);
+  }
+  50% {
+    border-color: rgba(16, 185, 129, 0.52);
+    box-shadow: 0 6px 24px -4px rgba(16, 185, 129, 0.15);
+  }
+}
+
+.animate-spotlight-glow {
+  animation: spotlightGlow 4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fadeIn,
-  .animate-navPop {
+  .animate-navPop,
+  .animate-spotlight-glow {
     animation: none !important;
   }
 }

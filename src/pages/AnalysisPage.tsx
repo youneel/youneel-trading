@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
-  Calendar,
   TrendingUp,
   TrendingDown,
   Minus,
@@ -14,9 +13,9 @@ import {
   ExternalLink,
   ArrowUpRight,
   ShieldAlert,
-  History,
   Server,
   Landmark,
+  Globe,
 } from 'lucide-react';
 import { Language, translations, translateApiError, translateFreshness } from '../lib/i18n';
 import type { MarketQuote, SymbolQuoteError } from '../hooks/useLivePrices';
@@ -34,6 +33,7 @@ import type {
   DailyAnalysisSnapshot,
   IntradayUpdateRecord,
 } from '../lib/biasEngine';
+import { useTimezone, SUPPORTED_TIMEZONES } from '../context/TimezoneContext';
 
 interface HistoricalOutcomeEvaluation {
   evaluated: boolean;
@@ -95,18 +95,23 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
   onOpenTerminal,
 }) => {
   const t = translations[lang];
+  const {
+    timezonePref,
+    setTimezonePref,
+    timezoneOffsetLabel,
+    formatTime,
+    formatDateTime,
+  } = useTimezone();
 
   const [internalSymbol, setInternalSymbol] = useState<SupportedSymbol>(externalSymbol || 'XAUUSD');
   const symbol = externalSymbol || internalSymbol;
   const setSymbol = (sym: SupportedSymbol) => {
     setInternalSymbol(sym);
     onSelectSymbol?.(sym);
-    setSelectedDate(undefined);
   };
 
   const [analysisMode, setAnalysisMode] = useState<'technical' | 'fundamental'>('technical');
   const [fundamentalOverview, setFundamentalOverview] = useState<FundamentalOverviewResponse | null>(null);
-  const [selectedDate, setSelectedDate] = useState<string | undefined>(undefined);
   const [data, setData] = useState<DailyAnalysisResponse | null>(null);
   const [scheduler, setScheduler] = useState<SchedulerStatusResponse | null>(null);
   const [showSchedulerPanel, setShowSchedulerPanel] = useState(false);
@@ -146,8 +151,7 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
     setLoading(true);
     setError(null);
     try {
-      const dateQuery = selectedDate ? `&date=${encodeURIComponent(selectedDate)}` : '';
-      const res = await fetch(`/api/analysis/daily?symbol=${encodeURIComponent(symbol)}${dateQuery}`);
+      const res = await fetch(`/api/analysis/daily?symbol=${encodeURIComponent(symbol)}`);
       const json = await res.json();
       if (!res.ok) {
         throw new Error(json.error || `Daily analysis unavailable (HTTP ${res.status})`);
@@ -159,7 +163,7 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [symbol, selectedDate, lang]);
+  }, [symbol, lang]);
 
   const fetchSchedulerStatus = useCallback(async () => {
     try {
@@ -303,7 +307,10 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
               {t.analysisTitle}
             </h1>
             <span className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-mono font-bold text-zinc-700 dark:text-zinc-300" dir="ltr">
-              {snap?.modelVersion || 'YOUNEEL-QUANT-v2.0'}
+              {snap?.modelVersion || 'YOUNEEL-QUANT-v2.1'}
+            </span>
+            <span className="text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+              · {t.presentSessionOnlyBadge}
             </span>
           </div>
           <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
@@ -312,46 +319,40 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {data && data.availableDates.length > 0 && (
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-[#121214] text-xs">
-              <Calendar className="w-3.5 h-3.5 text-zinc-400" />
-              <select
-                aria-label={t.archivedDateAria}
-                value={selectedDate || snap?.tradingDate || data.availableDates[0]}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="bg-transparent font-mono font-semibold focus:outline-hidden"
-              >
-                {data.availableDates.map((d) => (
-                  <option key={d} value={d} className="bg-white dark:bg-zinc-900">
-                    {d} {d === scheduler?.marketDateNY ? t.todayNyTag : t.archivedTag}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-[#121214] text-xs">
+            <Globe className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+            <select
+              aria-label={t.selectTimezoneAria}
+              value={timezonePref}
+              onChange={(e) => setTimezonePref(e.target.value)}
+              className="bg-transparent font-mono font-semibold focus:outline-hidden text-zinc-800 dark:text-zinc-200"
+            >
+              {SUPPORTED_TIMEZONES.map((tz) => (
+                <option key={tz.id} value={tz.id} className="bg-white dark:bg-zinc-900">
+                  {lang === 'ar' ? tz.arLabel : tz.enLabel}
+                </option>
+              ))}
+            </select>
+          </div>
 
-          {data?.isPresentDay && (
-            <>
-              <button
-                type="button"
-                onClick={() => handleIntradayEvaluate(false)}
-                disabled={refreshingIntraday || recomputing || loading}
-                className="px-3 py-1.5 rounded-lg bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${refreshingIntraday ? 'animate-spin' : ''}`} />
-                <span>{t.checkIntradayBtn}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleIntradayEvaluate(true)}
-                disabled={refreshingIntraday || recomputing || loading}
-                className="px-3 py-1.5 rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-[#121214] text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-50"
-              >
-                <Activity className={`w-3.5 h-3.5 ${recomputing ? 'animate-pulse text-emerald-500' : 'text-zinc-400'}`} />
-                <span>{t.recalculateBiasBtn}</span>
-              </button>
-            </>
-          )}
+          <button
+            type="button"
+            onClick={() => handleIntradayEvaluate(false)}
+            disabled={refreshingIntraday || recomputing || loading}
+            className="px-3 py-1.5 rounded-lg bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshingIntraday ? 'animate-spin' : ''}`} />
+            <span>{t.checkIntradayBtn}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleIntradayEvaluate(true)}
+            disabled={refreshingIntraday || recomputing || loading}
+            className="px-3 py-1.5 rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-[#121214] text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-50"
+          >
+            <Activity className={`w-3.5 h-3.5 ${recomputing ? 'animate-pulse text-emerald-500' : 'text-zinc-400'}`} />
+            <span>{t.recalculateBiasBtn}</span>
+          </button>
 
           <button
             type="button"
@@ -494,7 +495,7 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
                 <tbody className="divide-y divide-black/5 dark:divide-white/5">
                   {scheduler.recentJobs.slice(0, 10).map((j) => (
                     <tr key={j.id}>
-                      <td className="py-1 text-zinc-400">{new Date(j.executedAt).toLocaleTimeString()}</td>
+                      <td className="py-1 text-zinc-400">{formatTime(j.executedAt, lang, true)}</td>
                       <td className="py-1">{j.jobType}</td>
                       <td className="py-1 font-bold">{j.symbol}</td>
                       <td className="py-1">{j.tradingDate}</td>
@@ -599,7 +600,7 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
                   </span>
                   <span>•</span>
                   <span>
-                    {t.snapshotTimePrefix} {new Date(snap.analysisTimestamp).toLocaleTimeString()}
+                    {t.snapshotTimePrefix} {formatTime(snap.analysisTimestamp, lang)} ({timezoneOffsetLabel})
                   </span>
                   <span>•</span>
                   <span
@@ -670,7 +671,7 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
                   </span>
                   <span>•</span>
                   <span dir="ltr">
-                    {new Date(activeQuote?.sourceTimestamp || snap.marketDataRef.quoteTimestamp).toLocaleTimeString()}
+                    {formatTime(activeQuote?.sourceTimestamp || snap.marketDataRef.quoteTimestamp, lang, true)} ({timezoneOffsetLabel})
                   </span>
                 </div>
               </div>
@@ -772,21 +773,6 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
             </div>
           </section>
 
-          {/* Historical Archive Outcome Comparison */}
-          {!data.isPresentDay && (
-            <section className="rounded-xl bg-sky-500/10 border border-sky-500/20 p-4 space-y-2 text-xs">
-              <div className="flex items-center gap-2 font-bold text-sky-800 dark:text-sky-300">
-                <History className="w-4 h-4" />
-                <span>
-                  {t.historicalEvalTitle} ({snap.tradingDate})
-                </span>
-              </div>
-              <p className="text-zinc-700 dark:text-zinc-300" dir="ltr">
-                {data.historicalOutcome.outcomeNote}
-              </p>
-            </section>
-          )}
-
           {/* Intraday Validity Timeline */}
           {data.intradayUpdates.length > 0 && (
             <section className="rounded-xl bg-white dark:bg-[#121214] border border-black/10 dark:border-white/10 p-4 space-y-2.5">
@@ -805,7 +791,7 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
                     <div className="flex items-center gap-2">
                       {renderValidityBadge(u.validityStatus)}
                       <span className="font-mono text-[11px] text-zinc-400" dir="ltr">
-                        {new Date(u.timestamp).toLocaleTimeString()}
+                        {formatTime(u.timestamp, lang)} ({timezoneOffsetLabel})
                       </span>
                       <span className="font-mono font-bold tabular-nums" dir="ltr">
                         {formatNum(u.currentPrice)} ({u.priceDeltaPct >= 0 ? '+' : ''}
@@ -845,9 +831,25 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-black/5 dark:divide-white/5">
-                  {snap.mtfTable.map((row) => (
-                    <tr key={row.timeframe} className="hover:bg-black/5 dark:hover:bg-white/5">
-                      <td className="py-2 px-2 font-bold">{row.timeframe}</td>
+                  {snap.mtfTable.map((row) => {
+                    const isIntradayPrecision = row.timeframe === 'M15' || row.timeframe === 'M5';
+                    return (
+                    <tr
+                      key={row.timeframe}
+                      className={
+                        isIntradayPrecision
+                          ? 'bg-sky-500/[0.04] dark:bg-sky-500/[0.06] hover:bg-sky-500/10'
+                          : 'hover:bg-black/5 dark:hover:bg-white/5'
+                      }
+                    >
+                      <td className="py-2 px-2 font-bold">
+                        <span>{row.timeframe}</span>
+                        {isIntradayPrecision && (
+                          <span className="ms-1.5 text-[9px] font-sans uppercase text-sky-600 dark:text-sky-400">
+                            EXEC
+                          </span>
+                        )}
+                      </td>
                       <td className="py-2 px-2 text-end text-zinc-500">{row.barCount}</td>
                       <td className="py-2 px-2 font-sans text-zinc-700 dark:text-zinc-300" dir="ltr">
                         {row.regime}
@@ -885,10 +887,37 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
                         {row.premiumDiscountZone}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
+
+            {(snap.marketStructure.m15Summary || snap.marketStructure.m5Summary) && (
+              <div className="pt-3 border-t border-black/5 dark:border-white/10 space-y-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 block">
+                  {t.intradayPrecisionTitle}
+                </span>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  {snap.marketStructure.m15Summary && (
+                    <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900/70 border border-black/5 dark:border-white/5 space-y-1">
+                      <span className="font-mono font-bold text-[11px] text-zinc-900 dark:text-white block">M15 Structure</span>
+                      <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed" dir="ltr">
+                        {snap.marketStructure.m15Summary}
+                      </p>
+                    </div>
+                  )}
+                  {snap.marketStructure.m5Summary && (
+                    <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900/70 border border-black/5 dark:border-white/5 space-y-1">
+                      <span className="font-mono font-bold text-[11px] text-zinc-900 dark:text-white block">M5 Precision Trigger</span>
+                      <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed" dir="ltr">
+                        {snap.marketStructure.m5Summary}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </section>
 
           {/* 3. LIQUIDITY POOLS, ORDER BLOCKS, FVGS & S/R KEY LEVELS */}
@@ -898,17 +927,31 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
                 {t.liquidityAndSrTitle}
               </h2>
 
-              <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div className="space-y-1.5">
                   <span className="text-[10px] font-bold uppercase text-rose-500 block">
                     {t.bslResistanceTitle}
                   </span>
-                  {snap.liquidity.buySide.slice(0, 3).map((b, i) => (
-                    <div key={i} className="p-2 rounded bg-zinc-50 dark:bg-zinc-900/70 flex justify-between font-mono tabular-nums">
-                      <span className="text-[11px] text-zinc-500" dir="ltr">{b.kind} ({b.timeframe})</span>
-                      <strong className="text-rose-600 dark:text-rose-400" dir="ltr">{formatNum(b.price)}</strong>
-                    </div>
-                  ))}
+                  {snap.liquidity.buySide.slice(0, 4).map((b, i) => {
+                    const ref = livePriceValue ?? snap.referencePrice;
+                    const pct = ref > 0 ? (((b.price - ref) / ref) * 100).toFixed(2) : null;
+                    return (
+                      <div key={i} className="p-2 rounded bg-zinc-50 dark:bg-zinc-900/70 flex items-center justify-between gap-2 font-mono tabular-nums">
+                        <div className="min-w-0">
+                          <span className="text-[11px] text-zinc-700 dark:text-zinc-300 font-semibold block truncate" dir="ltr">
+                            {b.label || `${b.kind} (${b.timeframe})`}
+                            {typeof b.touches === 'number' && b.touches > 1 ? ` · ${b.touches}x` : ''}
+                          </span>
+                          {pct !== null && (
+                            <span className="text-[10px] text-zinc-400 font-sans" dir="ltr">
+                              {t.liquidityDistanceLabel}: {Number(pct) >= 0 ? '+' : ''}{pct}%
+                            </span>
+                          )}
+                        </div>
+                        <strong className="text-rose-600 dark:text-rose-400 shrink-0" dir="ltr">{formatNum(b.price)}</strong>
+                      </div>
+                    );
+                  })}
                   {snap.importantZones.resistances.slice(0, 2).map((r, i) => (
                     <div key={`r-${i}`} className="p-2 rounded bg-zinc-50 dark:bg-zinc-900/70 flex justify-between font-mono tabular-nums">
                       <span className="text-[11px] text-zinc-500" dir="ltr">{r.label} ({r.timeframe})</span>
@@ -921,12 +964,26 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
                   <span className="text-[10px] font-bold uppercase text-emerald-500 block">
                     {t.sslSupportTitle}
                   </span>
-                  {snap.liquidity.sellSide.slice(0, 3).map((s, i) => (
-                    <div key={i} className="p-2 rounded bg-zinc-50 dark:bg-zinc-900/70 flex justify-between font-mono tabular-nums">
-                      <span className="text-[11px] text-zinc-500" dir="ltr">{s.kind} ({s.timeframe})</span>
-                      <strong className="text-emerald-600 dark:text-emerald-400" dir="ltr">{formatNum(s.price)}</strong>
-                    </div>
-                  ))}
+                  {snap.liquidity.sellSide.slice(0, 4).map((s, i) => {
+                    const ref = livePriceValue ?? snap.referencePrice;
+                    const pct = ref > 0 ? (((s.price - ref) / ref) * 100).toFixed(2) : null;
+                    return (
+                      <div key={i} className="p-2 rounded bg-zinc-50 dark:bg-zinc-900/70 flex items-center justify-between gap-2 font-mono tabular-nums">
+                        <div className="min-w-0">
+                          <span className="text-[11px] text-zinc-700 dark:text-zinc-300 font-semibold block truncate" dir="ltr">
+                            {s.label || `${s.kind} (${s.timeframe})`}
+                            {typeof s.touches === 'number' && s.touches > 1 ? ` · ${s.touches}x` : ''}
+                          </span>
+                          {pct !== null && (
+                            <span className="text-[10px] text-zinc-400 font-sans" dir="ltr">
+                              {t.liquidityDistanceLabel}: {Number(pct) >= 0 ? '+' : ''}{pct}%
+                            </span>
+                          )}
+                        </div>
+                        <strong className="text-emerald-600 dark:text-emerald-400 shrink-0" dir="ltr">{formatNum(s.price)}</strong>
+                      </div>
+                    );
+                  })}
                   {snap.importantZones.supports.slice(0, 2).map((s, i) => (
                     <div key={`s-${i}`} className="p-2 rounded bg-zinc-50 dark:bg-zinc-900/70 flex justify-between font-mono tabular-nums">
                       <span className="text-[11px] text-zinc-500" dir="ltr">{s.label} ({s.timeframe})</span>
@@ -937,16 +994,23 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
               </div>
 
               {snap.liquidity.recentSweeps.length > 0 && (
-                <div className="pt-2 border-t border-black/5 dark:border-white/10 space-y-1 text-[11px]">
+                <div className="pt-2 border-t border-black/5 dark:border-white/10 space-y-1.5 text-[11px]">
                   <span className="font-bold uppercase text-zinc-400 text-[10px] block">
                     {t.detectedSweepsTitle}
                   </span>
-                  {snap.liquidity.recentSweeps.slice(0, 3).map((sw, idx) => (
-                    <div key={idx} className="flex items-center justify-between text-zinc-600 dark:text-zinc-300 font-mono">
-                      <span dir="ltr">
-                        {sw.side.replace('_', ' ')} ({sw.timeframe}) @ {formatNum(sw.sweptLevel)}
-                      </span>
-                      <span className="text-zinc-400">{new Date(sw.timestamp).toLocaleDateString()}</span>
+                  {snap.liquidity.recentSweeps.slice(0, 4).map((sw, idx) => (
+                    <div key={idx} className="flex flex-wrap items-center justify-between gap-2 text-zinc-600 dark:text-zinc-300 font-mono">
+                      <div className="flex items-center gap-1.5">
+                        <span dir="ltr">
+                          {sw.label || `${sw.side.replace('_', ' ')} (${sw.timeframe})`} @ {formatNum(sw.sweptLevel)}
+                        </span>
+                        {sw.displacementConfirmed && (
+                          <span className="text-[10px] font-sans font-bold text-emerald-600 dark:text-emerald-400">
+                            · {t.liquidityDisplacementBadge}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-zinc-400">{formatDateTime(sw.timestamp, lang)}</span>
                     </div>
                   ))}
                 </div>
@@ -1155,8 +1219,8 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
                         <span className="font-semibold text-zinc-800 dark:text-zinc-200 line-clamp-1" dir="ltr">
                           {n.title}
                         </span>
-                        <span className="text-[10px] text-zinc-400">
-                          {n.source} • {new Date(n.publishedAt).toLocaleString()}
+                        <span className="text-[10px] text-zinc-400 font-mono tabular-nums">
+                          {n.source} • {formatDateTime(n.publishedAt, lang)} ({timezoneOffsetLabel})
                         </span>
                       </div>
                       <ExternalLink className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />

@@ -19,9 +19,11 @@ import {
   KeyRound,
   ChevronDown,
   Check,
+  Clock,
 } from 'lucide-react';
 import { Language, translations, translateApiError } from '../lib/i18n';
 import { useAuth } from '../context/AuthContext';
+import { SUPPORTED_TIMEZONES, useTimezone } from '../context/TimezoneContext';
 
 interface NavbarProps {
   currentTab: string;
@@ -44,6 +46,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const t = translations[lang];
   const { user, isAdmin, isOwnerAccount, signOut, deleteAccountAndData } = useAuth();
+  const { timezonePref, setTimezonePref, timezoneOffsetLabel } = useTimezone();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [moreDropdownOpen, setMoreDropdownOpen] = useState(false);
@@ -351,6 +354,26 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Utilities & Auth Controls (End) */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <label
+              title={`${t.timezoneLabel}: ${timezoneOffsetLabel}`}
+              className="hidden sm:flex items-center gap-1 px-2 py-1.5 rounded-lg border border-black/10 dark:border-white/10 bg-black/[0.03] dark:bg-white/[0.04] text-zinc-700 dark:text-zinc-200 text-[11px] font-mono font-semibold shrink-0 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <select
+                aria-label={t.selectTimezoneAria}
+                value={timezonePref}
+                onChange={(e) => setTimezonePref(e.target.value)}
+                className="bg-transparent focus:outline-none cursor-pointer max-w-[92px] truncate"
+                dir="ltr"
+              >
+                {SUPPORTED_TIMEZONES.map((tz) => (
+                  <option key={tz.id} value={tz.id} className="bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100">
+                    {tz.shortCode} · {lang === 'ar' ? tz.arLabel : tz.enLabel}
+                  </option>
+                ))}
+              </select>
+            </label>
+
             <button
               type="button"
               onClick={toggleLanguage}
@@ -481,6 +504,27 @@ export const Navbar: React.FC<NavbarProps> = ({
         {mobileMenuOpen && (
           <div className="animate-navPop lg:hidden px-4 pt-2 pb-4 border-t border-black/5 dark:border-white/10 bg-white/95 dark:bg-[#0c0c0e]/95 backdrop-blur-xl max-h-[calc(100vh-4rem)] overflow-y-auto shadow-lg">
             <nav aria-label={t.navMenuLabel} className="flex flex-col gap-1 max-w-xl mx-auto">
+              <div className="sm:hidden pb-2 mb-1 border-b border-black/5 dark:border-white/10">
+                <label className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] text-xs">
+                  <span className="flex items-center gap-2 font-semibold text-zinc-700 dark:text-zinc-300">
+                    <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <span>{t.timezoneLabel}</span>
+                  </span>
+                  <select
+                    aria-label={t.selectTimezoneAria}
+                    value={timezonePref}
+                    onChange={(e) => setTimezonePref(e.target.value)}
+                    className="bg-transparent font-mono font-semibold text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                    dir="ltr"
+                  >
+                    {SUPPORTED_TIMEZONES.map((tz) => (
+                      <option key={tz.id} value={tz.id} className="bg-white dark:bg-zinc-900">
+                        {lang === 'ar' ? tz.arLabel : tz.enLabel}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
               {navLinks.map((link) => {
                 const Icon = link.icon;
                 const isActive = currentTab === link.id;

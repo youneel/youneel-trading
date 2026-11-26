@@ -20,6 +20,7 @@ import {
 import { Language, translations, translateApiError } from '../lib/i18n';
 import { ALL_SUPPORTED_SYMBOLS, SupportedSymbol } from '../lib/tradingMath';
 import { ProtectedContent } from './ProtectedContent';
+import { useTimezone } from '../context/TimezoneContext';
 
 export type MacroEventType = 'CPI' | 'FOMC' | 'PPI' | 'NFP';
 
@@ -132,6 +133,7 @@ export const FundamentalAnalysisView: React.FC<FundamentalAnalysisViewProps> = (
   onInspectTechnicalSymbol,
 }) => {
   const t = translations[lang];
+  const { formatTime, formatDateTime, timezoneOffsetLabel } = useTimezone();
   const [overview, setOverview] = useState<FundamentalOverviewResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -324,7 +326,7 @@ export const FundamentalAnalysisView: React.FC<FundamentalAnalysisViewProps> = (
         <div className="flex items-center gap-3 shrink-0">
           {overview?.lastSyncedAt && (
             <span className="text-[11px] font-mono text-zinc-400" dir="ltr">
-              {new Date(overview.lastSyncedAt).toLocaleTimeString()}
+              {formatTime(overview.lastSyncedAt, lang, true)} ({timezoneOffsetLabel})
             </span>
           )}
           <button
@@ -410,7 +412,7 @@ export const FundamentalAnalysisView: React.FC<FundamentalAnalysisViewProps> = (
                       className="text-start w-full text-[11px] font-mono text-sky-700 dark:text-sky-400 hover:underline"
                       dir="ltr"
                     >
-                      {nextUp.scheduledDisplayNY}
+                      {formatDateTime(nextUp.scheduledAt, lang)} ({timezoneOffsetLabel})
                     </button>
                   ) : (
                     <span className="text-[11px] text-zinc-400">{t.dataUnavailableLabel}</span>
@@ -475,7 +477,7 @@ export const FundamentalAnalysisView: React.FC<FundamentalAnalysisViewProps> = (
                   {ev.title}
                 </div>
                 <div className={`text-[11px] font-mono ${active ? 'opacity-80' : 'text-zinc-500'}`} dir="ltr">
-                  {ev.scheduledDisplayNY}
+                  {formatDateTime(ev.scheduledAt, lang)} ({timezoneOffsetLabel})
                 </div>
                 {ev.actualSummary && (
                   <div className={`text-[11px] font-mono line-clamp-1 ${active ? 'opacity-90' : 'text-zinc-700 dark:text-zinc-300'}`} dir="ltr">
@@ -508,7 +510,7 @@ export const FundamentalAnalysisView: React.FC<FundamentalAnalysisViewProps> = (
                   {selectedEvent.title}
                 </h2>
                 <div className="text-xs font-mono text-zinc-500" dir="ltr">
-                  {selectedEvent.scheduledDisplayNY} ({selectedEvent.timezone})
+                  {formatDateTime(selectedEvent.scheduledAt, lang)} ({timezoneOffsetLabel})
                 </div>
               </div>
 
@@ -575,7 +577,7 @@ export const FundamentalAnalysisView: React.FC<FundamentalAnalysisViewProps> = (
                 <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/50 border border-black/5 dark:border-white/10 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold text-zinc-900 dark:text-white" dir="ltr">
-                      {activeStageObj.stage} • {new Date(activeStageObj.generatedAt).toLocaleString()}
+                      {activeStageObj.stage} • {formatDateTime(activeStageObj.generatedAt, lang)} ({timezoneOffsetLabel})
                     </span>
                     {renderToneBadge(activeStageObj.signalClassification)}
                   </div>

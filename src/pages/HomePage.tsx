@@ -23,6 +23,7 @@ import { GiveawayStyledCard } from '../components/GiveawayStyledCard';
 import { GiveawayItem } from '../lib/giveawayTemplates';
 import { MarketChartBackdrop } from '../components/MarketChartBackdrop';
 import { useAuth } from '../context/AuthContext';
+import { useTimezone } from '../context/TimezoneContext';
 
 interface HomePageProps {
   lang: Language;
@@ -60,6 +61,7 @@ const HomePageInner: React.FC<HomePageProps> = ({
 }) => {
   const t = translations[lang];
   const { user, accessToken } = useAuth();
+  const { formatDate } = useTimezone();
   const [featuredCompetitions, setFeaturedCompetitions] = useState<PublicBrokerCompetition[]>([]);
   const [analysisSummaries, setAnalysisSummaries] = useState<HomeAnalysisSummary[]>([]);
   const [activeGiveaways, setActiveGiveaways] = useState<GiveawayItem[]>([]);
@@ -411,7 +413,7 @@ const HomePageInner: React.FC<HomePageProps> = ({
                 <div className="flex items-center justify-between text-[11px] text-zinc-400">
                   <span>{item.source}</span>
                   <span className="flex items-center gap-1 font-mono" dir="ltr">
-                    {new Date(item.publishedAt).toLocaleDateString()}
+                    {formatDate(item.publishedAt, lang)}
                     <ExternalLink className="w-3 h-3" />
                   </span>
                 </div>

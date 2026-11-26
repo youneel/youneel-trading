@@ -39864,9 +39864,9 @@
       "marketType": "Spot Metal",
       "tradingDate": "2026-11-26",
       "timezone": "America/New_York",
-      "analysisTimestamp": "2026-11-26T20:39:58.278Z",
-      "modelVersion": "YOUNEEL-QUANT-v2.0",
-      "referencePrice": 3567.28,
+      "analysisTimestamp": "2026-11-26T21:06:06.867Z",
+      "modelVersion": "YOUNEEL-QUANT-v2.1",
+      "referencePrice": 3567.45,
       "dataQuality": {
         "status": "COMPLETE",
         "availableWeightPct": 100,
@@ -39875,7 +39875,7 @@
       },
       "marketDataRef": {
         "quoteSource": "GoldBroker Spot (XAU/USD)",
-        "quoteTimestamp": "2026-11-26T20:39:00.000Z",
+        "quoteTimestamp": "2026-11-26T21:04:00.000Z",
         "timeframeSources": {
           "MN": {
             "source": "GoldBroker Spot (XAU/USD Monthly Resampled)",
@@ -39900,40 +39900,40 @@
           "H1": {
             "source": "Twelve Data (XAU/USD)",
             "bars": 240,
-            "latestBar": "2026-11-26T20:00:00.000Z"
+            "latestBar": "2026-11-26T21:00:00.000Z"
           },
           "M15": {
             "source": "Twelve Data (XAU/USD)",
             "bars": 240,
-            "latestBar": "2026-11-26T20:30:00.000Z"
+            "latestBar": "2026-11-26T21:00:00.000Z"
           },
           "M5": {
             "source": "Twelve Data (XAU/USD)",
             "bars": 240,
-            "latestBar": "2026-11-26T20:35:00.000Z"
+            "latestBar": "2026-11-26T21:00:00.000Z"
           }
         }
       },
       "dailyBias": "Strong Bearish",
       "bullishScore": 0,
-      "bearishScore": 71,
-      "netScore": -71,
-      "directionalAlignmentScore": 71,
+      "bearishScore": 65,
+      "netScore": -65,
+      "directionalAlignmentScore": 65,
       "scoringBreakdown": [
         {
           "component": "Higher-Timeframe Structure (MN + W1)",
-          "weightPct": 30,
+          "weightPct": 20,
           "available": true,
           "rawScore": -60,
-          "weightedContribution": -18,
+          "weightedContribution": -12,
           "note": "MN=Bearish (-50), W1=Bearish (-71)"
         },
         {
           "component": "Daily Structure (D1)",
-          "weightPct": 25,
+          "weightPct": 20,
           "available": true,
           "rawScore": -100,
-          "weightedContribution": -25,
+          "weightedContribution": -20,
           "note": "D1=Bearish (Reversing)"
         },
         {
@@ -39953,19 +39953,28 @@
           "note": "H1=Bearish (Reversing)"
         },
         {
+          "component": "Intraday Execution (M15 + M5)",
+          "weightPct": 15,
+          "available": true,
+          "rawScore": -32,
+          "weightedContribution": -4.8,
+          "note": "M15=Bearish (-62), M5=Neutral (14)"
+        },
+        {
           "component": "Momentum & Volatility (RSI / MACD / ADX)",
           "weightPct": 10,
           "available": true,
           "rawScore": -100,
           "weightedContribution": -10,
-          "note": "RSI=31, MACD_Hist=-16.9935, ADX=46.28 (+DI:6.44/-DI:28.86)"
+          "note": "RSI=31.01, MACD_Hist=-16.9827, ADX=46.28 (+DI:6.44/-DI:28.83)"
         }
       ],
       "weightsUsed": {
-        "higherTimeframe": 0.3,
-        "daily": 0.25,
+        "higherTimeframe": 0.2,
+        "daily": 0.2,
         "h4": 0.2,
         "h1": 0.15,
+        "intradayM15M5": 0.15,
         "momentumVolatility": 0.1
       },
       "timeframeConflicts": [],
@@ -39978,10 +39987,10 @@
           "directionalLean": "Bearish",
           "structureScore": -50,
           "latestEvent": "Bearish CHoCH @ 3942.85",
-          "rsi14": 47.17,
+          "rsi14": 47.18,
           "adx14": 60.27,
           "atr14": 466.13,
-          "emaAlignment": "Mixed (20:3914.56 / 50:3217.7)",
+          "emaAlignment": "Mixed (20:3914.58 / 50:3217.7)",
           "premiumDiscountZone": "EQUILIBRIUM (46.4%)",
           "latestTimestamp": "2026-11-01T00:00:00.000Z"
         },
@@ -39996,8 +40005,8 @@
           "rsi14": 32.55,
           "adx14": 21.24,
           "atr14": 237.24,
-          "emaAlignment": "Mixed (20:4075.2 / 50:4156.08 / 200:3213.29)",
-          "premiumDiscountZone": "DISCOUNT (7%)",
+          "emaAlignment": "Mixed (20:4075.21 / 50:4156.09 / 200:3213.29)",
+          "premiumDiscountZone": "DISCOUNT (7.1%)",
           "latestTimestamp": "2026-11-23T00:00:00.000Z"
         },
         {
@@ -40008,9 +40017,9 @@
           "directionalLean": "Bearish",
           "structureScore": -100,
           "latestEvent": "Bearish CHoCH @ 3852.63",
-          "rsi14": 31,
+          "rsi14": 31.01,
           "adx14": 46.28,
-          "atr14": 110.6,
+          "atr14": 110.69,
           "emaAlignment": "Bearish Stack (P<20<50<200)",
           "premiumDiscountZone": "DISCOUNT (18.2%)",
           "latestTimestamp": "2026-11-26T00:00:00.000Z"
@@ -40023,11 +40032,11 @@
           "directionalLean": "Bearish",
           "structureScore": -57,
           "latestEvent": "Bearish CHoCH @ 3521.75",
-          "rsi14": 48.43,
+          "rsi14": 48.46,
           "adx14": 24.28,
-          "atr14": 37.94,
-          "emaAlignment": "Mixed (20:3566.84 / 50:3616.6 / 200:3844.86)",
-          "premiumDiscountZone": "EQUILIBRIUM (53.6%)",
+          "atr14": 37.95,
+          "emaAlignment": "Mixed (20:3566.86 / 50:3616.61 / 200:3844.87)",
+          "premiumDiscountZone": "EQUILIBRIUM (53.7%)",
           "latestTimestamp": "2026-11-26T20:00:00.000Z"
         },
         {
@@ -40038,12 +40047,12 @@
           "directionalLean": "Bearish",
           "structureScore": -43,
           "latestEvent": "Bearish CHoCH @ 3561.89",
-          "rsi14": 50.9,
-          "adx14": 9.01,
-          "atr14": 15.22,
-          "emaAlignment": "Mixed (20:3567.1 / 50:3565.16 / 200:3617.11)",
-          "premiumDiscountZone": "PREMIUM (78.2%)",
-          "latestTimestamp": "2026-11-26T20:00:00.000Z"
+          "rsi14": 50.96,
+          "adx14": 8.61,
+          "atr14": 14.16,
+          "emaAlignment": "Mixed (20:3567.16 / 50:3565.26 / 200:3616.33)",
+          "premiumDiscountZone": "PREMIUM (78.3%)",
+          "latestTimestamp": "2026-11-26T21:00:00.000Z"
         },
         {
           "timeframe": "M15",
@@ -40051,14 +40060,14 @@
           "sufficient": true,
           "regime": "Reversing",
           "directionalLean": "Bearish",
-          "structureScore": -71,
+          "structureScore": -62,
           "latestEvent": "Bearish CHoCH @ 3569.77",
-          "rsi14": 45.5,
-          "adx14": 9.12,
-          "atr14": 3.14,
-          "emaAlignment": "Mixed (20:3568.63 / 50:3569.16 / 200:3561.75)",
-          "premiumDiscountZone": "EQUILIBRIUM (45.8%)",
-          "latestTimestamp": "2026-11-26T20:30:00.000Z"
+          "rsi14": 46.03,
+          "adx14": 8.46,
+          "atr14": 2.75,
+          "emaAlignment": "Mixed (20:3568.42 / 50:3569.03 / 200:3561.42)",
+          "premiumDiscountZone": "DISCOUNT (19.4%)",
+          "latestTimestamp": "2026-11-26T21:00:00.000Z"
         },
         {
           "timeframe": "M5",
@@ -40066,22 +40075,60 @@
           "sufficient": true,
           "regime": "Reversing",
           "directionalLean": "Neutral",
-          "structureScore": 5,
+          "structureScore": 14,
           "latestEvent": "Bullish CHoCH @ 3568.67",
-          "rsi14": 44.91,
-          "adx14": 19.74,
-          "atr14": 0.71,
+          "rsi14": 47.31,
+          "adx14": 17.52,
+          "atr14": 0.57,
           "emaAlignment": "Bearish Stack (P<20<50<200)",
-          "premiumDiscountZone": "DISCOUNT (38.7%)",
-          "latestTimestamp": "2026-11-26T20:35:00.000Z"
+          "premiumDiscountZone": "EQUILIBRIUM (49.8%)",
+          "latestTimestamp": "2026-11-26T21:00:00.000Z"
         }
       ],
       "marketStructure": {
         "primaryRegime": "Reversing",
-        "dailySummary": "D1 Reversing | Score -100 | Latest: CHoCH @ 3567.28",
+        "dailySummary": "D1 Reversing | Score -100 | Latest: CHoCH @ 3567.45",
         "h4Summary": "H4 Reversing | Score -57 | PD: EQUILIBRIUM",
-        "h1Summary": "H1 Reversing | Score -43 | RSI 50.9",
+        "h1Summary": "H1 Reversing | Score -43 | RSI 50.96",
+        "m15Summary": "M15 Reversing | Score -62 | Latest: CHoCH",
+        "m5Summary": "M5 Reversing | Score 14 | RSI 47.31",
         "recentEvents": [
+          {
+            "type": "CHoCH",
+            "direction": "bullish",
+            "level": 3568.67,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T18:30:00.000Z",
+            "status": "VALIDATED",
+            "invalidation": "Candle close below 3565.15"
+          },
+          {
+            "type": "CHoCH",
+            "direction": "bearish",
+            "level": 3569.77,
+            "timeframe": "M15",
+            "timestamp": "2026-11-26T17:15:00.000Z",
+            "status": "VALIDATED",
+            "invalidation": "Candle close above 3577.82"
+          },
+          {
+            "type": "BOS",
+            "direction": "bearish",
+            "level": 3569.9,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T17:15:00.000Z",
+            "status": "VALIDATED",
+            "invalidation": "Candle close above 3574.24"
+          },
+          {
+            "type": "CHoCH",
+            "direction": "bullish",
+            "level": 3575.29,
+            "timeframe": "M15",
+            "timestamp": "2026-11-26T14:45:00.000Z",
+            "status": "VALIDATED",
+            "invalidation": "Candle close below 3563.09"
+          },
           {
             "type": "CHoCH",
             "direction": "bearish",
@@ -40099,42 +40146,6 @@
             "timestamp": "2026-11-25T21:00:00.000Z",
             "status": "VALIDATED",
             "invalidation": "Candle close below 3426.48"
-          },
-          {
-            "type": "CHoCH",
-            "direction": "bearish",
-            "level": 3521.75,
-            "timeframe": "H4",
-            "timestamp": "2026-11-25T08:00:00.000Z",
-            "status": "VALIDATED",
-            "invalidation": "Candle close above 3689.08"
-          },
-          {
-            "type": "CHoCH",
-            "direction": "bullish",
-            "level": 3537.82,
-            "timeframe": "H4",
-            "timestamp": "2026-11-22T12:00:00.000Z",
-            "status": "INVALIDATED",
-            "invalidation": "Candle close below 3503.98"
-          },
-          {
-            "type": "CHoCH",
-            "direction": "bearish",
-            "level": 3852.63,
-            "timeframe": "D1",
-            "timestamp": "2026-11-16T00:00:00.000Z",
-            "status": "VALIDATED",
-            "invalidation": "Candle close above 4148.69"
-          },
-          {
-            "type": "CHoCH",
-            "direction": "bullish",
-            "level": 4082.82,
-            "timeframe": "D1",
-            "timestamp": "2026-11-05T00:00:00.000Z",
-            "status": "INVALIDATED",
-            "invalidation": "Candle close below 3870.22"
           }
         ]
       },
@@ -40142,141 +40153,235 @@
         "buySide": [
           {
             "kind": "BSL",
-            "price": 3585.51,
-            "timeframe": "H1",
-            "timestamp": "2026-11-26T14:00:00.000Z",
+            "label": "Swing High (HH) BSL",
+            "liquidityType": "SWING_BSL",
+            "priority": 75,
+            "price": 3569.77,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T18:30:00.000Z",
             "status": "RESTING",
-            "invalidationCondition": "Swept when price trades above 3585.51"
+            "invalidationCondition": "Buy-side stops raided above 3569.77"
+          },
+          {
+            "kind": "EQH",
+            "label": "2x Equal Highs (EQH)",
+            "liquidityType": "EQH",
+            "touches": 2,
+            "priority": 90,
+            "price": 3585.64,
+            "upperBound": 3585.77,
+            "lowerBound": 3585.51,
+            "timeframe": "M15",
+            "timestamp": "2026-11-26T14:30:00.000Z",
+            "status": "RESTING",
+            "invalidationCondition": "Stop cluster swept above 3585.77"
           },
           {
             "kind": "BSL",
+            "label": "Swing High (LH) BSL",
+            "liquidityType": "SWING_BSL",
+            "priority": 65,
+            "price": 3574.24,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T16:45:00.000Z",
+            "status": "RESTING",
+            "invalidationCondition": "Buy-side stops raided above 3574.24"
+          },
+          {
+            "kind": "BSL",
+            "label": "Swing High (LH) BSL",
+            "liquidityType": "SWING_BSL",
+            "priority": 65,
+            "price": 3577.82,
+            "timeframe": "M15",
+            "timestamp": "2026-11-26T16:15:00.000Z",
+            "status": "RESTING",
+            "invalidationCondition": "Buy-side stops raided above 3577.82"
+          },
+          {
+            "kind": "BSL",
+            "label": "Swing High (LH) BSL",
+            "liquidityType": "SWING_BSL",
+            "priority": 65,
+            "price": 3581.89,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T14:55:00.000Z",
+            "status": "RESTING",
+            "invalidationCondition": "Buy-side stops raided above 3581.89"
+          },
+          {
+            "kind": "BSL",
+            "label": "PDH (Prev Day High) BSL",
+            "liquidityType": "PDH",
+            "priority": 100,
             "price": 3606.46,
             "timeframe": "H4",
-            "timestamp": "2026-11-26T00:00:00.000Z",
+            "timestamp": "2026-11-26T04:00:00.000Z",
             "status": "RESTING",
-            "invalidationCondition": "Swept when price trades above 3606.46"
+            "invalidationCondition": "Buy-side stops raided above 3606.46"
           },
           {
             "kind": "BSL",
-            "price": 3646.18,
-            "timeframe": "H1",
-            "timestamp": "2026-11-24T12:00:00.000Z",
+            "label": "Swing High (HH) BSL",
+            "liquidityType": "SWING_BSL",
+            "priority": 75,
+            "price": 3603.55,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T05:35:00.000Z",
             "status": "RESTING",
-            "invalidationCondition": "Swept when price trades above 3646.18"
-          },
-          {
-            "kind": "BSL",
-            "price": 3681.2,
-            "timeframe": "H1",
-            "timestamp": "2026-11-24T01:00:00.000Z",
-            "status": "RESTING",
-            "invalidationCondition": "Swept when price trades above 3681.20"
-          },
-          {
-            "kind": "BSL",
-            "price": 3689.08,
-            "timeframe": "H4",
-            "timestamp": "2026-11-23T12:00:00.000Z",
-            "status": "RESTING",
-            "invalidationCondition": "Swept when price trades above 3689.08"
-          },
-          {
-            "kind": "BSL",
-            "price": 3758.13,
-            "timeframe": "H1",
-            "timestamp": "2026-11-19T01:00:00.000Z",
-            "status": "RESTING",
-            "invalidationCondition": "Swept when price trades above 3758.13"
+            "invalidationCondition": "Buy-side stops raided above 3603.55"
           }
         ],
         "sellSide": [
           {
             "kind": "SSL",
-            "price": 3565.15,
+            "label": "NY AM Session Low SSL",
+            "liquidityType": "SESSION_LOW",
+            "priority": 82,
+            "price": 3563.09,
             "timeframe": "H1",
-            "timestamp": "2026-11-26T17:00:00.000Z",
+            "timestamp": "2026-11-26T16:00:00.000Z",
             "status": "RESTING",
-            "invalidationCondition": "Swept when price trades below 3565.15"
+            "invalidationCondition": "Sell-side stops raided below 3563.09"
           },
           {
             "kind": "SSL",
+            "label": "London Session Low SSL",
+            "liquidityType": "SESSION_LOW",
+            "priority": 82,
             "price": 3551.89,
             "timeframe": "H1",
             "timestamp": "2026-11-26T10:00:00.000Z",
             "status": "RESTING",
-            "invalidationCondition": "Swept when price trades below 3551.89"
+            "invalidationCondition": "Sell-side stops raided below 3551.89"
+          },
+          {
+            "kind": "SSL",
+            "label": "Swing Low (LL) SSL",
+            "liquidityType": "SWING_SSL",
+            "priority": 75,
+            "price": 3565.61,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T19:25:00.000Z",
+            "status": "RESTING",
+            "invalidationCondition": "Sell-side stops raided below 3565.61"
+          },
+          {
+            "kind": "SSL",
+            "label": "Swing Low (HL) SSL",
+            "liquidityType": "SWING_SSL",
+            "priority": 65,
+            "price": 3567.22,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T20:40:00.000Z",
+            "status": "RESTING",
+            "invalidationCondition": "Sell-side stops raided below 3567.22"
           },
           {
             "kind": "EQL",
+            "label": "2x Equal Lows (EQL)",
+            "liquidityType": "EQL",
+            "touches": 2,
+            "priority": 90,
             "price": 3546.69,
             "upperBound": 3547.16,
             "lowerBound": 3546.21,
             "timeframe": "H1",
             "timestamp": "2026-11-26T01:00:00.000Z",
             "status": "RESTING",
-            "invalidationCondition": "Swept below 3546.21"
+            "invalidationCondition": "Stop cluster swept below 3546.21"
           },
           {
             "kind": "SSL",
-            "price": 3426.48,
-            "timeframe": "H4",
-            "timestamp": "2026-11-25T12:00:00.000Z",
+            "label": "PDL (Prev Day Low) SSL",
+            "liquidityType": "PDL",
+            "priority": 100,
+            "price": 3426.78,
+            "timeframe": "D1",
+            "timestamp": "2026-11-25T00:00:00.000Z",
             "status": "RESTING",
-            "invalidationCondition": "Swept when price trades below 3426.48"
+            "invalidationCondition": "Sell-side stops raided below 3426.78"
           }
         ],
         "recentSweeps": [
           {
-            "side": "SSL_SWEEP",
-            "sweptLevel": 3521.75,
-            "wickExtreme": 3512.38,
-            "closePrice": 3525.5,
-            "timeframe": "H4",
-            "timestamp": "2026-11-25T04:00:00.000Z",
+            "side": "BSL_SWEEP",
+            "label": "Swing High BSL Sweep",
+            "displacementConfirmed": false,
+            "sweptLevel": 3567.61,
+            "wickExtreme": 3567.63,
+            "closePrice": 3567.58,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T20:55:00.000Z",
             "status": "CONFIRMED",
-            "invalidationCondition": "Acceptance / close below sweep wick low (3512.38)"
+            "invalidationCondition": "Acceptance / close above sweep high (3567.63)"
+          },
+          {
+            "side": "BSL_SWEEP",
+            "label": "PDH Stop Hunt",
+            "displacementConfirmed": false,
+            "sweptLevel": 3587.89,
+            "wickExtreme": 3606.36,
+            "closePrice": 3567.45,
+            "timeframe": "D1",
+            "timestamp": "2026-11-26T00:00:00.000Z",
+            "status": "CONFIRMED",
+            "invalidationCondition": "Acceptance / close above sweep high (3606.36)"
           },
           {
             "side": "SSL_SWEEP",
+            "label": "PWL Sweep",
+            "displacementConfirmed": false,
             "sweptLevel": 3502.94,
             "wickExtreme": 3426.78,
             "closePrice": 3574.73,
             "timeframe": "D1",
             "timestamp": "2026-11-25T00:00:00.000Z",
             "status": "CONFIRMED",
-            "invalidationCondition": "Acceptance / close below sweep wick low (3426.78)"
+            "invalidationCondition": "Acceptance / close below sweep low (3426.78)"
           },
           {
-            "side": "SSL_SWEEP",
-            "sweptLevel": 3870.22,
-            "wickExtreme": 3852.63,
-            "closePrice": 3874.85,
+            "side": "BSL_SWEEP",
+            "label": "Swing High BSL Sweep",
+            "displacementConfirmed": true,
+            "sweptLevel": 4147.11,
+            "wickExtreme": 4148.69,
+            "closePrice": 4141.76,
             "timeframe": "D1",
-            "timestamp": "2026-11-12T00:00:00.000Z",
-            "status": "INVALIDATED",
-            "invalidationCondition": "Acceptance / close below sweep wick low (3852.63)"
+            "timestamp": "2026-11-09T00:00:00.000Z",
+            "status": "CONFIRMED",
+            "invalidationCondition": "Acceptance / close above sweep high (4148.69)"
           }
         ]
       },
       "importantZones": {
         "supports": [
           {
-            "label": "S1 (H1 Swing Low)",
+            "label": "S1 (M5 Swing Low)",
             "category": "support",
-            "price": 3565.15,
-            "timeframe": "H1",
-            "timestamp": "2026-11-26T17:00:00.000Z",
+            "price": 3567.22,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T20:40:00.000Z",
             "status": "VALIDATED",
-            "invalidationCondition": "Candle close below 3565.15"
+            "invalidationCondition": "Candle close below 3567.22"
           },
           {
-            "label": "S2 (H1 Swing Low)",
+            "label": "S1 (M15 Swing Low)",
             "category": "support",
-            "price": 3561.89,
-            "timeframe": "H1",
-            "timestamp": "2026-11-26T06:00:00.000Z",
+            "price": 3565.61,
+            "timeframe": "M15",
+            "timestamp": "2026-11-26T19:15:00.000Z",
             "status": "VALIDATED",
-            "invalidationCondition": "Candle close below 3561.89"
+            "invalidationCondition": "Candle close below 3565.61"
+          },
+          {
+            "label": "S3 (M15 Swing Low)",
+            "category": "support",
+            "price": 3563.09,
+            "timeframe": "M15",
+            "timestamp": "2026-11-26T13:15:00.000Z",
+            "status": "VALIDATED",
+            "invalidationCondition": "Candle close below 3563.09"
           },
           {
             "label": "S3 (H1 Swing Low)",
@@ -40299,13 +40404,31 @@
         ],
         "resistances": [
           {
-            "label": "R1 (H1 Swing High)",
+            "label": "R1 (M5 Swing High)",
             "category": "resistance",
-            "price": 3575.65,
-            "timeframe": "H1",
-            "timestamp": "2026-11-25T02:00:00.000Z",
+            "price": 3567.61,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T20:15:00.000Z",
             "status": "VALIDATED",
-            "invalidationCondition": "Candle close above 3575.65"
+            "invalidationCondition": "Candle close above 3567.61"
+          },
+          {
+            "label": "R2 (M15 Swing High)",
+            "category": "resistance",
+            "price": 3569.77,
+            "timeframe": "M15",
+            "timestamp": "2026-11-26T18:30:00.000Z",
+            "status": "VALIDATED",
+            "invalidationCondition": "Candle close above 3569.77"
+          },
+          {
+            "label": "R3 (M15 Swing High)",
+            "category": "resistance",
+            "price": 3574.88,
+            "timeframe": "M15",
+            "timestamp": "2026-11-26T12:00:00.000Z",
+            "status": "VALIDATED",
+            "invalidationCondition": "Candle close above 3574.88"
           },
           {
             "label": "R2 (H1 Swing High)",
@@ -40324,139 +40447,150 @@
             "timestamp": "2026-11-26T00:00:00.000Z",
             "status": "VALIDATED",
             "invalidationCondition": "Candle close above 3606.46"
-          },
-          {
-            "label": "R2 (H4 Swing High)",
-            "category": "resistance",
-            "price": 3689.08,
-            "timeframe": "H4",
-            "timestamp": "2026-11-23T12:00:00.000Z",
-            "status": "VALIDATED",
-            "invalidationCondition": "Candle close above 3689.08"
           }
         ],
         "orderBlocks": [
           {
             "direction": "bearish",
-            "low": 3765.91,
-            "high": 3786.59,
-            "midpoint": 3776.25,
-            "timeframe": "H1",
-            "timestamp": "2026-11-18T09:00:00.000Z",
-            "status": "MITIGATED",
-            "invalidationCondition": "Close above bearish OB high (3786.59)"
-          },
-          {
-            "direction": "bearish",
-            "low": 3743.77,
-            "high": 3789.1,
-            "midpoint": 3766.44,
-            "timeframe": "H1",
-            "timestamp": "2026-11-18T13:00:00.000Z",
-            "status": "MITIGATED",
-            "invalidationCondition": "Close above bearish OB high (3789.10)"
-          },
-          {
-            "direction": "bearish",
-            "low": 3738.71,
-            "high": 3758.13,
-            "midpoint": 3748.42,
-            "timeframe": "H1",
-            "timestamp": "2026-11-19T01:00:00.000Z",
-            "status": "MITIGATED",
-            "invalidationCondition": "Close above bearish OB high (3758.13)"
-          },
-          {
-            "direction": "bearish",
-            "low": 3726.42,
-            "high": 3737.46,
-            "midpoint": 3731.94,
-            "timeframe": "H1",
-            "timestamp": "2026-11-19T10:00:00.000Z",
+            "low": 3571.05,
+            "high": 3572.34,
+            "midpoint": 3571.7,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T17:05:00.000Z",
             "status": "UNMITIGATED",
-            "invalidationCondition": "Close above bearish OB high (3737.46)"
+            "invalidationCondition": "Close above bearish OB high (3572.34)"
           },
           {
             "direction": "bearish",
-            "low": 3611.66,
-            "high": 3632.53,
-            "midpoint": 3622.1,
-            "timeframe": "H1",
-            "timestamp": "2026-11-24T14:00:00.000Z",
+            "low": 3571.3,
+            "high": 3577.4,
+            "midpoint": 3574.35,
+            "timeframe": "M15",
+            "timestamp": "2026-11-26T16:00:00.000Z",
             "status": "UNMITIGATED",
-            "invalidationCondition": "Close above bearish OB high (3632.53)"
+            "invalidationCondition": "Close above bearish OB high (3577.40)"
           },
           {
             "direction": "bullish",
-            "low": 3426.48,
-            "high": 3474.02,
-            "midpoint": 3450.25,
-            "timeframe": "H1",
-            "timestamp": "2026-11-25T15:00:00.000Z",
+            "low": 3554.92,
+            "high": 3560.37,
+            "midpoint": 3557.65,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T10:55:00.000Z",
             "status": "UNMITIGATED",
-            "invalidationCondition": "Close below bullish OB low (3426.48)"
+            "invalidationCondition": "Close below bullish OB low (3554.92)"
+          },
+          {
+            "direction": "bearish",
+            "low": 3597.12,
+            "high": 3603.55,
+            "midpoint": 3600.34,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T05:35:00.000Z",
+            "status": "UNMITIGATED",
+            "invalidationCondition": "Close above bearish OB high (3603.55)"
+          },
+          {
+            "direction": "bearish",
+            "low": 3591.17,
+            "high": 3603.24,
+            "midpoint": 3597.21,
+            "timeframe": "M15",
+            "timestamp": "2026-11-26T05:15:00.000Z",
+            "status": "UNMITIGATED",
+            "invalidationCondition": "Close above bearish OB high (3603.24)"
+          },
+          {
+            "direction": "bullish",
+            "low": 3539.25,
+            "high": 3552.85,
+            "midpoint": 3546.05,
+            "timeframe": "M15",
+            "timestamp": "2026-11-25T19:30:00.000Z",
+            "status": "MITIGATED",
+            "invalidationCondition": "Close below bullish OB low (3539.25)"
+          },
+          {
+            "direction": "bullish",
+            "low": 3444.33,
+            "high": 3463.04,
+            "midpoint": 3453.69,
+            "timeframe": "M15",
+            "timestamp": "2026-11-25T16:30:00.000Z",
+            "status": "UNMITIGATED",
+            "invalidationCondition": "Close below bullish OB low (3444.33)"
           }
         ],
         "fairValueGaps": [
           {
             "direction": "bearish",
-            "low": 3691.26,
-            "high": 3702.74,
-            "midpoint": 3697,
-            "timeframe": "H1",
-            "timestamp": "2026-11-19T16:00:00.000Z",
+            "low": 3567.32,
+            "high": 3568.02,
+            "midpoint": 3567.67,
+            "timeframe": "M15",
+            "timestamp": "2026-11-26T19:15:00.000Z",
             "status": "UNMITIGATED",
-            "invalidationCondition": "Candle close above FVG upper bound (3702.74)"
+            "invalidationCondition": "Candle close above FVG upper bound (3568.02)"
           },
           {
             "direction": "bearish",
-            "low": 3673.23,
-            "high": 3676.07,
-            "midpoint": 3674.65,
-            "timeframe": "H1",
-            "timestamp": "2026-11-19T20:00:00.000Z",
+            "low": 3568,
+            "high": 3568.12,
+            "midpoint": 3568.06,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T19:05:00.000Z",
+            "status": "UNMITIGATED",
+            "invalidationCondition": "Candle close above FVG upper bound (3568.12)"
+          },
+          {
+            "direction": "bearish",
+            "low": 3569.45,
+            "high": 3570.28,
+            "midpoint": 3569.87,
+            "timeframe": "M15",
+            "timestamp": "2026-11-26T17:30:00.000Z",
+            "status": "UNMITIGATED",
+            "invalidationCondition": "Candle close above FVG upper bound (3570.28)"
+          },
+          {
+            "direction": "bearish",
+            "low": 3569.94,
+            "high": 3570.28,
+            "midpoint": 3570.11,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T17:20:00.000Z",
             "status": "MITIGATED",
-            "invalidationCondition": "Candle close above FVG upper bound (3676.07)"
+            "invalidationCondition": "Candle close above FVG upper bound (3570.28)"
           },
           {
             "direction": "bearish",
-            "low": 3643.68,
-            "high": 3654.7,
-            "midpoint": 3649.19,
-            "timeframe": "H1",
-            "timestamp": "2026-11-24T03:00:00.000Z",
+            "low": 3570.84,
+            "high": 3571.05,
+            "midpoint": 3570.95,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T17:15:00.000Z",
             "status": "UNMITIGATED",
-            "invalidationCondition": "Candle close above FVG upper bound (3654.70)"
+            "invalidationCondition": "Candle close above FVG upper bound (3571.05)"
           },
           {
             "direction": "bearish",
-            "low": 3576.15,
-            "high": 3611.66,
-            "midpoint": 3593.91,
-            "timeframe": "H1",
-            "timestamp": "2026-11-24T16:00:00.000Z",
-            "status": "PARTIALLY_MITIGATED",
-            "invalidationCondition": "Candle close above FVG upper bound (3611.66)"
+            "low": 3574.33,
+            "high": 3576.41,
+            "midpoint": 3575.37,
+            "timeframe": "M5",
+            "timestamp": "2026-11-26T16:25:00.000Z",
+            "status": "UNMITIGATED",
+            "invalidationCondition": "Candle close above FVG upper bound (3576.41)"
           },
           {
             "direction": "bullish",
-            "low": 3466.93,
-            "high": 3513.35,
-            "midpoint": 3490.14,
-            "timeframe": "H1",
-            "timestamp": "2026-11-25T18:00:00.000Z",
+            "low": 3561.25,
+            "high": 3564.12,
+            "midpoint": 3562.69,
+            "timeframe": "M15",
+            "timestamp": "2026-11-26T11:15:00.000Z",
             "status": "UNMITIGATED",
-            "invalidationCondition": "Candle close below FVG lower bound (3466.93)"
-          },
-          {
-            "direction": "bullish",
-            "low": 3522.99,
-            "high": 3536.07,
-            "midpoint": 3529.53,
-            "timeframe": "H1",
-            "timestamp": "2026-11-25T19:00:00.000Z",
-            "status": "UNMITIGATED",
-            "invalidationCondition": "Candle close below FVG lower bound (3522.99)"
+            "invalidationCondition": "Candle close below FVG lower bound (3561.25)"
           }
         ],
         "premiumDiscount": {
@@ -40479,67 +40613,69 @@
       },
       "keyLevels": [
         {
-          "label": "R1 (H1 Swing High)",
+          "label": "R1 (M5 Swing High)",
           "category": "resistance",
-          "price": 3575.65,
-          "timeframe": "H1",
-          "timestamp": "2026-11-25T02:00:00.000Z",
+          "price": 3567.61,
+          "timeframe": "M5",
+          "timestamp": "2026-11-26T20:15:00.000Z",
           "status": "VALIDATED",
-          "invalidationCondition": "Candle close above 3575.65"
+          "invalidationCondition": "Candle close above 3567.61"
         },
         {
-          "label": "R2 (H1 Swing High)",
+          "label": "R2 (M15 Swing High)",
           "category": "resistance",
-          "price": 3585.13,
-          "timeframe": "H1",
-          "timestamp": "2026-11-20T15:00:00.000Z",
+          "price": 3569.77,
+          "timeframe": "M15",
+          "timestamp": "2026-11-26T18:30:00.000Z",
           "status": "VALIDATED",
-          "invalidationCondition": "Candle close above 3585.13"
+          "invalidationCondition": "Candle close above 3569.77"
         },
         {
-          "label": "S1 (H1 Swing Low)",
+          "label": "S1 (M5 Swing Low)",
           "category": "support",
-          "price": 3565.15,
-          "timeframe": "H1",
-          "timestamp": "2026-11-26T17:00:00.000Z",
+          "price": 3567.22,
+          "timeframe": "M5",
+          "timestamp": "2026-11-26T20:40:00.000Z",
           "status": "VALIDATED",
-          "invalidationCondition": "Candle close below 3565.15"
+          "invalidationCondition": "Candle close below 3567.22"
         },
         {
-          "label": "S2 (H1 Swing Low)",
+          "label": "S1 (M15 Swing Low)",
           "category": "support",
-          "price": 3561.89,
-          "timeframe": "H1",
-          "timestamp": "2026-11-26T06:00:00.000Z",
+          "price": 3565.61,
+          "timeframe": "M15",
+          "timestamp": "2026-11-26T19:15:00.000Z",
           "status": "VALIDATED",
-          "invalidationCondition": "Candle close below 3561.89"
+          "invalidationCondition": "Candle close below 3565.61"
         },
         {
-          "label": "BSL (H1)",
+          "label": "BSL (M5)",
           "category": "liquidity",
-          "price": 3585.51,
-          "timeframe": "H1",
-          "timestamp": "2026-11-26T14:00:00.000Z",
+          "price": 3569.77,
+          "timeframe": "M5",
+          "timestamp": "2026-11-26T18:30:00.000Z",
           "status": "RESTING",
-          "invalidationCondition": "Swept when price trades above 3585.51"
+          "invalidationCondition": "Buy-side stops raided above 3569.77"
         },
         {
-          "label": "BSL (H4)",
+          "label": "EQH (M15)",
           "category": "liquidity",
-          "price": 3606.46,
-          "timeframe": "H4",
-          "timestamp": "2026-11-26T00:00:00.000Z",
+          "price": 3585.64,
+          "high": 3585.77,
+          "low": 3585.51,
+          "timeframe": "M15",
+          "timestamp": "2026-11-26T14:30:00.000Z",
           "status": "RESTING",
-          "invalidationCondition": "Swept when price trades above 3606.46"
+          "invalidationCondition": "Stop cluster swept above 3585.77"
         },
         {
           "label": "SSL (H1)",
           "category": "liquidity",
-          "price": 3565.15,
+          "price": 3563.09,
           "timeframe": "H1",
-          "timestamp": "2026-11-26T17:00:00.000Z",
+          "timestamp": "2026-11-26T16:00:00.000Z",
           "status": "RESTING",
-          "invalidationCondition": "Swept when price trades below 3565.15"
+          "invalidationCondition": "Sell-side stops raided below 3563.09"
         },
         {
           "label": "SSL (H1)",
@@ -40548,73 +40684,73 @@
           "timeframe": "H1",
           "timestamp": "2026-11-26T10:00:00.000Z",
           "status": "RESTING",
-          "invalidationCondition": "Swept when price trades below 3551.89"
+          "invalidationCondition": "Sell-side stops raided below 3551.89"
         },
         {
-          "label": "Bearish OB (H1)",
+          "label": "Bullish OB (M15)",
           "category": "order_block",
-          "price": 3622.1,
-          "high": 3632.53,
-          "low": 3611.66,
-          "timeframe": "H1",
-          "timestamp": "2026-11-24T14:00:00.000Z",
-          "status": "UNMITIGATED",
-          "invalidationCondition": "Close above bearish OB high (3632.53)"
+          "price": 3546.05,
+          "high": 3552.85,
+          "low": 3539.25,
+          "timeframe": "M15",
+          "timestamp": "2026-11-25T19:30:00.000Z",
+          "status": "MITIGATED",
+          "invalidationCondition": "Close below bullish OB low (3539.25)"
         },
         {
-          "label": "Bullish OB (H1)",
+          "label": "Bullish OB (M15)",
           "category": "order_block",
-          "price": 3450.25,
-          "high": 3474.02,
-          "low": 3426.48,
-          "timeframe": "H1",
-          "timestamp": "2026-11-25T15:00:00.000Z",
+          "price": 3453.69,
+          "high": 3463.04,
+          "low": 3444.33,
+          "timeframe": "M15",
+          "timestamp": "2026-11-25T16:30:00.000Z",
           "status": "UNMITIGATED",
-          "invalidationCondition": "Close below bullish OB low (3426.48)"
+          "invalidationCondition": "Close below bullish OB low (3444.33)"
         },
         {
-          "label": "Bullish FVG (H1)",
+          "label": "Bearish FVG (M5)",
           "category": "fvg",
-          "price": 3490.14,
-          "high": 3513.35,
-          "low": 3466.93,
-          "timeframe": "H1",
-          "timestamp": "2026-11-25T18:00:00.000Z",
+          "price": 3575.37,
+          "high": 3576.41,
+          "low": 3574.33,
+          "timeframe": "M5",
+          "timestamp": "2026-11-26T16:25:00.000Z",
           "status": "UNMITIGATED",
-          "invalidationCondition": "Candle close below FVG lower bound (3466.93)"
+          "invalidationCondition": "Candle close above FVG upper bound (3576.41)"
         },
         {
-          "label": "Bullish FVG (H1)",
+          "label": "Bullish FVG (M15)",
           "category": "fvg",
-          "price": 3529.53,
-          "high": 3536.07,
-          "low": 3522.99,
-          "timeframe": "H1",
-          "timestamp": "2026-11-25T19:00:00.000Z",
+          "price": 3562.69,
+          "high": 3564.12,
+          "low": 3561.25,
+          "timeframe": "M15",
+          "timestamp": "2026-11-26T11:15:00.000Z",
           "status": "UNMITIGATED",
-          "invalidationCondition": "Candle close below FVG lower bound (3522.99)"
+          "invalidationCondition": "Candle close below FVG lower bound (3561.25)"
         }
       ],
       "bullishScenario": {
-        "trigger": "Reclaim and close H4 candle above 3575.65 to trigger bullish CHoCH",
+        "trigger": "Reclaim and close H4 candle above 3567.61 to trigger bullish CHoCH",
         "targets": [
-          3575.65,
-          3585.13
+          3567.61,
+          3569.77
         ],
-        "rationale": "Requires buyer defense of 3565.15 (H1) and expansion toward resting BSL at 3585.13."
+        "rationale": "Requires buyer defense of 3567.22 (M5) and expansion toward resting BSL at 3569.77."
       },
       "bearishScenario": {
-        "trigger": "Reject below 3575.65 supply / confirm 1H breakdown below 3565.15",
+        "trigger": "Reject below 3567.61 supply / confirm 1H breakdown below 3567.22",
         "targets": [
-          3565.15,
-          3561.89
+          3567.22,
+          3565.61
         ],
-        "rationale": "Requires seller defense at 3575.65 and liquidity draw into SSL at 3561.89."
+        "rationale": "Requires seller defense at 3567.61 and liquidity draw into SSL at 3565.61."
       },
       "invalidationConditions": {
-        "primaryInvalidationPrice": 3632.53,
+        "primaryInvalidationPrice": 3603.24,
         "direction": "above",
-        "rule": "H4 or D1 candle close above 3632.53 invalidates the bearish structural bias.",
+        "rule": "H4 or D1 candle close above 3603.24 invalidates the bearish structural bias.",
         "secondaryRules": [
           "Candle close above 3606.46",
           "Equilibrium threshold sits at 3812.73 (Daily 50% level)."
@@ -40622,8 +40758,8 @@
       },
       "marketConditions": {
         "volatilityState": "Elevated / Expanding",
-        "atrDaily": 110.6,
-        "atrDailyPct": 3.1,
+        "atrDaily": 110.69,
+        "atrDailyPct": 3.103,
         "trendStrengthAdx": 46.28,
         "volumeAssessment": "Spot/Index feed reports zero traded volume for this instrument",
         "relevantNews": [
@@ -40634,30 +40770,30 @@
             "url": "https://finance.yahoo.com/video/axies-ventures-targets-copper-gold-192651351.html?.tsrc=rss"
           },
           {
-            "title": "Liesman: Nvidia whiplash tests Kevin Warsh’s push to read market signals",
-            "source": "CNBC Markets",
-            "publishedAt": "2026-11-25T12:26:41.000Z",
-            "url": "https://www.cnbc.com/2026/11/25/nvidia-kevin-warsh-fed-market-signals.html"
-          },
-          {
             "title": "Agnico Eagle Bets on Massive Gold Expansion Despite Rising Mining Costs",
             "source": "Yahoo Finance Metals",
             "publishedAt": "2026-11-26T19:02:17.000Z",
             "url": "https://finance.yahoo.com/markets/commodities/articles/agnico-eagle-bets-massive-gold-190217024.html?.tsrc=rss"
           },
           {
-            "title": "Minutes of the Board's discount rate meetings on October 19 and October 28, 2026",
-            "source": "Federal Reserve Board",
-            "publishedAt": "2026-11-24T19:00:00.000Z",
-            "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261124a.htm"
+            "title": "Gold jumps 19 spots on the Roundtable 100",
+            "source": "Yahoo Finance Metals",
+            "publishedAt": "2026-11-26T16:30:00.000Z",
+            "url": "https://www.thestreet.com/crypto/markets/gold-jumps-19-spots-on-the-roundtable-100?.tsrc=rss"
+          },
+          {
+            "title": "Why Strategy Can Rebound to $175 in 2027 Even If Bitcoin Stays Below Peak",
+            "source": "Yahoo Finance Crypto",
+            "publishedAt": "2026-11-26T17:45:54.000Z",
+            "url": "https://247wallst.com/investing/2026/11/26/why-strategy-can-rebound-to-175-in-2027-even-if-bitcoin-stays-below-peak/?.tsrc=rss"
           }
         ]
       },
-      "summary": "XAUUSD carries a Strong Bearish deterministic daily bias on 2026-11-26 (2026-11-26 NY session) with a 71% directional alignment score (Bullish 0 vs Bearish 71). Higher and intraday structures show constructive alignment. Key invalidation: H4 or D1 candle close above 3632.53 invalidates the bearish structural bias.",
+      "summary": "XAUUSD carries a Strong Bearish deterministic daily bias on 2026-11-26 (2026-11-26 NY session) with a 65% directional alignment score (Bullish 0 vs Bearish 65). Higher and intraday structures show constructive alignment. Key invalidation: H4 or D1 candle close above 3603.24 invalidates the bearish structural bias.",
       "aiAnalyst": {
         "used": false,
         "model": null,
-        "error": "Gemini explanation request timed out"
+        "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-4-hydrogen, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 10h53m53.016617804s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"model\":\"gemini-4-hydrogen\",\"location\":\"global\"},\"quotaValue\":\"20\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"39233s\"}]}}"
       }
     },
     "NASDAQ_2026-11-26": {
@@ -40667,8 +40803,8 @@
       "marketType": "Equity Index",
       "tradingDate": "2026-11-26",
       "timezone": "America/New_York",
-      "analysisTimestamp": "2026-11-26T20:40:08.915Z",
-      "modelVersion": "YOUNEEL-QUANT-v2.0",
+      "analysisTimestamp": "2026-11-26T21:06:07.212Z",
+      "modelVersion": "YOUNEEL-QUANT-v2.1",
       "referencePrice": 26046.9,
       "dataQuality": {
         "status": "COMPLETE",
@@ -40717,26 +40853,26 @@
           }
         }
       },
-      "dailyBias": "Strong Bearish",
-      "bullishScore": 3,
-      "bearishScore": 58,
-      "netScore": -55,
-      "directionalAlignmentScore": 55,
+      "dailyBias": "Bearish",
+      "bullishScore": 2,
+      "bearishScore": 55,
+      "netScore": -53,
+      "directionalAlignmentScore": 53,
       "scoringBreakdown": [
         {
           "component": "Higher-Timeframe Structure (MN + W1)",
-          "weightPct": 30,
+          "weightPct": 20,
           "available": true,
           "rawScore": 11,
-          "weightedContribution": 3.3,
+          "weightedContribution": 2.2,
           "note": "MN=Bullish (78), W1=Bearish (-57)"
         },
         {
           "component": "Daily Structure (D1)",
-          "weightPct": 25,
+          "weightPct": 20,
           "available": true,
           "rawScore": -100,
-          "weightedContribution": -25,
+          "weightedContribution": -20,
           "note": "D1=Bearish (Trending Bearish)"
         },
         {
@@ -40756,6 +40892,14 @@
           "note": "H1=Bearish (Trending Bearish)"
         },
         {
+          "component": "Intraday Execution (M15 + M5)",
+          "weightPct": 15,
+          "available": true,
+          "rawScore": -12,
+          "weightedContribution": -1.8,
+          "note": "M15=Neutral (-17), M5=Neutral (-5)"
+        },
+        {
           "component": "Momentum & Volatility (RSI / MACD / ADX)",
           "weightPct": 10,
           "available": true,
@@ -40765,10 +40909,11 @@
         }
       ],
       "weightsUsed": {
-        "higherTimeframe": 0.3,
-        "daily": 0.25,
+        "higherTimeframe": 0.2,
+        "daily": 0.2,
         "h4": 0.2,
         "h1": 0.15,
+        "intradayM15M5": 0.15,
         "momentumVolatility": 0.1
       },
       "timeframeConflicts": [
@@ -40889,7 +41034,27 @@
         "dailySummary": "D1 Trending Bearish | Score -100 | Latest: BOS @ 26046.90",
         "h4Summary": "H4 Trending Bearish | Score -78 | PD: DISCOUNT",
         "h1Summary": "H1 Trending Bearish | Score -50 | RSI 48.67",
+        "m15Summary": "M15 Trending Bearish | Score -17 | Latest: BOS",
+        "m5Summary": "M5 Trending Bearish | Score -5 | RSI 60.68",
         "recentEvents": [
+          {
+            "type": "BOS",
+            "direction": "bearish",
+            "level": 25955.81,
+            "timeframe": "M5",
+            "timestamp": "2026-11-25T20:30:00.000Z",
+            "status": "VALIDATED",
+            "invalidation": "Candle close above 26081.65"
+          },
+          {
+            "type": "CHoCH",
+            "direction": "bearish",
+            "level": 25960.87,
+            "timeframe": "M5",
+            "timestamp": "2026-11-25T19:45:00.000Z",
+            "status": "VALIDATED",
+            "invalidation": "Candle close above 26081.65"
+          },
           {
             "type": "BOS",
             "direction": "bearish",
@@ -40900,6 +41065,24 @@
             "invalidation": "Candle close above 26875.53"
           },
           {
+            "type": "BOS",
+            "direction": "bearish",
+            "level": 25936.44,
+            "timeframe": "M15",
+            "timestamp": "2026-11-25T14:30:00.000Z",
+            "status": "VALIDATED",
+            "invalidation": "Candle close above 26327.65"
+          },
+          {
+            "type": "CHoCH",
+            "direction": "bearish",
+            "level": 26627.17,
+            "timeframe": "M15",
+            "timestamp": "2026-11-24T14:30:00.000Z",
+            "status": "VALIDATED",
+            "invalidation": "Candle close above 26841.10"
+          },
+          {
             "type": "CHoCH",
             "direction": "bearish",
             "level": 26584.48,
@@ -40907,42 +41090,6 @@
             "timestamp": "2026-11-19T19:30:00.000Z",
             "status": "VALIDATED",
             "invalidation": "Candle close above 27744.95"
-          },
-          {
-            "type": "BOS",
-            "direction": "bearish",
-            "level": 26584.48,
-            "timeframe": "H4",
-            "timestamp": "2026-11-19T16:00:00.000Z",
-            "status": "VALIDATED",
-            "invalidation": "Candle close above 28593.40"
-          },
-          {
-            "type": "BOS",
-            "direction": "bearish",
-            "level": 26606.43,
-            "timeframe": "D1",
-            "timestamp": "2026-11-19T14:30:00.000Z",
-            "status": "VALIDATED",
-            "invalidation": "Candle close above 28593.52"
-          },
-          {
-            "type": "CHoCH",
-            "direction": "bearish",
-            "level": 27421.18,
-            "timeframe": "H4",
-            "timestamp": "2026-11-16T16:00:00.000Z",
-            "status": "VALIDATED",
-            "invalidation": "Candle close above 28593.40"
-          },
-          {
-            "type": "BOS",
-            "direction": "bearish",
-            "level": 28825.72,
-            "timeframe": "D1",
-            "timestamp": "2026-10-30T13:30:00.000Z",
-            "status": "VALIDATED",
-            "invalidation": "Candle close above 29928.31"
           }
         ]
       },
@@ -40950,104 +41097,180 @@
         "buySide": [
           {
             "kind": "BSL",
+            "label": "Swing High (HH) BSL",
+            "liquidityType": "SWING_BSL",
+            "priority": 75,
             "price": 26081.65,
-            "timeframe": "H1",
+            "timeframe": "M5",
             "timestamp": "2026-11-25T19:30:00.000Z",
             "status": "RESTING",
-            "invalidationCondition": "Swept when price trades above 26081.65"
+            "invalidationCondition": "Buy-side stops raided above 26081.65"
+          },
+          {
+            "kind": "EQH",
+            "label": "2x Equal Highs (EQH)",
+            "liquidityType": "EQH",
+            "touches": 2,
+            "priority": 90,
+            "price": 26284.3,
+            "upperBound": 26288.47,
+            "lowerBound": 26280.12,
+            "timeframe": "M5",
+            "timestamp": "2026-11-24T19:15:00.000Z",
+            "status": "RESTING",
+            "invalidationCondition": "Stop cluster swept above 26288.47"
           },
           {
             "kind": "BSL",
+            "label": "PDH (Prev Day High) BSL",
+            "liquidityType": "PDH",
+            "priority": 100,
+            "price": 26426.68,
+            "timeframe": "H4",
+            "timestamp": "2026-11-24T20:00:00.000Z",
+            "status": "RESTING",
+            "invalidationCondition": "Buy-side stops raided above 26426.68"
+          },
+          {
+            "kind": "BSL",
+            "label": "Swing High (HH) BSL",
+            "liquidityType": "SWING_BSL",
+            "priority": 75,
+            "price": 26327.65,
+            "timeframe": "M5",
+            "timestamp": "2026-11-24T17:45:00.000Z",
+            "status": "RESTING",
+            "invalidationCondition": "Buy-side stops raided above 26327.65"
+          },
+          {
+            "kind": "BSL",
+            "label": "Swing High (HH) BSL",
+            "liquidityType": "SWING_BSL",
+            "priority": 75,
             "price": 26875.53,
-            "timeframe": "H1",
+            "timeframe": "M15",
             "timestamp": "2026-11-23T20:30:00.000Z",
             "status": "RESTING",
-            "invalidationCondition": "Swept when price trades above 26875.53"
+            "invalidationCondition": "Buy-side stops raided above 26875.53"
           },
           {
             "kind": "BSL",
+            "label": "Swing High (HH) BSL",
+            "liquidityType": "SWING_BSL",
+            "priority": 75,
             "price": 27017.26,
-            "timeframe": "H4",
-            "timestamp": "2026-11-23T12:00:00.000Z",
+            "timeframe": "M15",
+            "timestamp": "2026-11-23T15:15:00.000Z",
             "status": "RESTING",
-            "invalidationCondition": "Swept when price trades above 27017.26"
+            "invalidationCondition": "Buy-side stops raided above 27017.26"
           },
           {
             "kind": "BSL",
-            "price": 27744.95,
-            "timeframe": "H4",
-            "timestamp": "2026-11-19T12:00:00.000Z",
+            "label": "Swing High (SH) BSL",
+            "liquidityType": "SWING_BSL",
+            "priority": 65,
+            "price": 27336.04,
+            "timeframe": "M15",
+            "timestamp": "2026-11-19T16:30:00.000Z",
             "status": "RESTING",
-            "invalidationCondition": "Swept when price trades above 27744.95"
-          },
-          {
-            "kind": "BSL",
-            "price": 28013.84,
-            "timeframe": "H1",
-            "timestamp": "2026-11-13T20:30:00.000Z",
-            "status": "RESTING",
-            "invalidationCondition": "Swept when price trades above 28013.84"
-          },
-          {
-            "kind": "BSL",
-            "price": 28546.57,
-            "timeframe": "H1",
-            "timestamp": "2026-11-12T15:30:00.000Z",
-            "status": "RESTING",
-            "invalidationCondition": "Swept when price trades above 28546.57"
+            "invalidationCondition": "Buy-side stops raided above 27336.04"
           }
         ],
         "sellSide": [
           {
             "kind": "SSL",
-            "price": 24978.3,
-            "timeframe": "H1",
-            "timestamp": "2026-11-25T14:30:00.000Z",
+            "label": "Swing Low (LL) SSL",
+            "liquidityType": "SWING_SSL",
+            "priority": 75,
+            "price": 25848.93,
+            "timeframe": "M5",
+            "timestamp": "2026-11-25T20:35:00.000Z",
             "status": "RESTING",
-            "invalidationCondition": "Swept when price trades below 24978.30"
-          },
-          {
-            "kind": "EQL",
-            "price": 24946.69,
-            "upperBound": 24978.3,
-            "lowerBound": 24915.07,
-            "timeframe": "H1",
-            "timestamp": "2026-11-25T14:30:00.000Z",
-            "status": "RESTING",
-            "invalidationCondition": "Swept below 24915.07"
+            "invalidationCondition": "Sell-side stops raided below 25848.93"
           },
           {
             "kind": "SSL",
+            "label": "PWL (Prev Week Low) SSL",
+            "liquidityType": "PWL",
+            "priority": 95,
             "price": 24915.07,
             "timeframe": "H4",
             "timestamp": "2026-11-20T20:00:00.000Z",
             "status": "RESTING",
-            "invalidationCondition": "Swept when price trades below 24915.07"
+            "invalidationCondition": "Sell-side stops raided below 24915.07"
+          },
+          {
+            "kind": "EQL",
+            "label": "2x Equal Lows (EQL)",
+            "liquidityType": "EQL",
+            "touches": 2,
+            "priority": 90,
+            "price": 25016.93,
+            "upperBound": 25020.87,
+            "lowerBound": 25012.99,
+            "timeframe": "M5",
+            "timestamp": "2026-11-25T16:40:00.000Z",
+            "status": "RESTING",
+            "invalidationCondition": "Stop cluster swept below 25012.99"
           },
           {
             "kind": "SSL",
+            "label": "NY AM Session Low SSL",
+            "liquidityType": "SESSION_LOW",
+            "priority": 82,
+            "price": 24978.3,
+            "timeframe": "H1",
+            "timestamp": "2026-11-25T16:30:00.000Z",
+            "status": "RESTING",
+            "invalidationCondition": "Sell-side stops raided below 24978.30"
+          },
+          {
+            "kind": "SSL",
+            "label": "Swing Low (LL) SSL",
+            "liquidityType": "SWING_SSL",
+            "priority": 75,
             "price": 22841.42,
             "timeframe": "D1",
             "timestamp": "2026-03-30T13:30:00.000Z",
             "status": "RESTING",
-            "invalidationCondition": "Swept when price trades below 22841.42"
+            "invalidationCondition": "Sell-side stops raided below 22841.42"
           }
         ],
         "recentSweeps": [
           {
             "side": "SSL_SWEEP",
-            "sweptLevel": 26606.43,
-            "wickExtreme": 26580.86,
-            "closePrice": 27001.78,
+            "label": "PDL Stop Hunt",
+            "displacementConfirmed": false,
+            "sweptLevel": 25935.47,
+            "wickExtreme": 24970.66,
+            "closePrice": 26046.9,
             "timeframe": "D1",
-            "timestamp": "2026-11-17T14:30:00.000Z",
-            "status": "INVALIDATED",
-            "invalidationCondition": "Acceptance / close below sweep wick low (26580.86)"
+            "timestamp": "2026-11-25T14:30:00.000Z",
+            "status": "CONFIRMED",
+            "invalidationCondition": "Acceptance / close below sweep low (24970.66)"
           }
         ]
       },
       "importantZones": {
         "supports": [
+          {
+            "label": "S1 (M5 Swing Low)",
+            "category": "support",
+            "price": 26003.64,
+            "timeframe": "M5",
+            "timestamp": "2026-11-24T17:00:00.000Z",
+            "status": "VALIDATED",
+            "invalidationCondition": "Candle close below 26003.64"
+          },
+          {
+            "label": "S2 (M5 Swing Low)",
+            "category": "support",
+            "price": 25960.87,
+            "timeframe": "M5",
+            "timestamp": "2026-11-25T19:20:00.000Z",
+            "status": "VALIDATED",
+            "invalidationCondition": "Candle close below 25960.87"
+          },
           {
             "label": "S1 (H1 Swing Low)",
             "category": "support",
@@ -41058,6 +41281,15 @@
             "invalidationCondition": "Candle close below 25936.44"
           },
           {
+            "label": "S2 (M15 Swing Low)",
+            "category": "support",
+            "price": 25429.79,
+            "timeframe": "M15",
+            "timestamp": "2026-11-20T18:00:00.000Z",
+            "status": "VALIDATED",
+            "invalidationCondition": "Candle close below 25429.79"
+          },
+          {
             "label": "S1 (D1 Swing Low)",
             "category": "support",
             "price": 25086.36,
@@ -41065,24 +41297,6 @@
             "timestamp": "2026-01-02T14:30:00.000Z",
             "status": "VALIDATED",
             "invalidationCondition": "Candle close below 25086.36"
-          },
-          {
-            "label": "S2 (H1 Swing Low)",
-            "category": "support",
-            "price": 24978.3,
-            "timeframe": "H1",
-            "timestamp": "2026-11-25T14:30:00.000Z",
-            "status": "VALIDATED",
-            "invalidationCondition": "Candle close below 24978.30"
-          },
-          {
-            "label": "S2 (D1 Swing Low)",
-            "category": "support",
-            "price": 24954.18,
-            "timeframe": "D1",
-            "timestamp": "2026-01-20T14:30:00.000Z",
-            "status": "VALIDATED",
-            "invalidationCondition": "Candle close below 24954.18"
           }
         ],
         "resistances": [
@@ -41105,6 +41319,24 @@
             "invalidationCondition": "Candle close above 26165.08"
           },
           {
+            "label": "R2 (M15 Swing High)",
+            "category": "resistance",
+            "price": 26274.39,
+            "timeframe": "M15",
+            "timestamp": "2026-11-24T20:45:00.000Z",
+            "status": "VALIDATED",
+            "invalidationCondition": "Candle close above 26274.39"
+          },
+          {
+            "label": "R3 (M15 Swing High)",
+            "category": "resistance",
+            "price": 26327.65,
+            "timeframe": "M15",
+            "timestamp": "2026-11-24T17:45:00.000Z",
+            "status": "VALIDATED",
+            "invalidationCondition": "Candle close above 26327.65"
+          },
+          {
             "label": "R2 (H1 Swing High)",
             "category": "resistance",
             "price": 26875.53,
@@ -41112,67 +41344,68 @@
             "timestamp": "2026-11-23T20:30:00.000Z",
             "status": "VALIDATED",
             "invalidationCondition": "Candle close above 26875.53"
-          },
-          {
-            "label": "R1 (H4 Swing High)",
-            "category": "resistance",
-            "price": 27017.26,
-            "timeframe": "H4",
-            "timestamp": "2026-11-23T12:00:00.000Z",
-            "status": "VALIDATED",
-            "invalidationCondition": "Candle close above 27017.26"
           }
         ],
         "orderBlocks": [
           {
             "direction": "bearish",
-            "low": 28500.75,
-            "high": 28752.38,
-            "midpoint": 28626.57,
-            "timeframe": "H1",
-            "timestamp": "2026-11-02T14:30:00.000Z",
+            "low": 25999.64,
+            "high": 26060.85,
+            "midpoint": 26030.25,
+            "timeframe": "M5",
+            "timestamp": "2026-11-25T19:35:00.000Z",
             "status": "MITIGATED",
-            "invalidationCondition": "Close above bearish OB high (28752.38)"
+            "invalidationCondition": "Close above bearish OB high (26060.85)"
           },
           {
-            "direction": "bearish",
-            "low": 28384.53,
-            "high": 28652.89,
-            "midpoint": 28518.71,
-            "timeframe": "H1",
-            "timestamp": "2026-11-04T16:30:00.000Z",
-            "status": "MITIGATED",
-            "invalidationCondition": "Close above bearish OB high (28652.89)"
-          },
-          {
-            "direction": "bearish",
-            "low": 28206.86,
-            "high": 28294.39,
-            "midpoint": 28250.63,
-            "timeframe": "H1",
-            "timestamp": "2026-11-12T20:30:00.000Z",
+            "direction": "bullish",
+            "low": 25661.67,
+            "high": 25705.41,
+            "midpoint": 25683.54,
+            "timeframe": "M5",
+            "timestamp": "2026-11-25T18:10:00.000Z",
             "status": "UNMITIGATED",
-            "invalidationCondition": "Close above bearish OB high (28294.39)"
+            "invalidationCondition": "Close below bullish OB low (25661.67)"
+          },
+          {
+            "direction": "bullish",
+            "low": 25430.24,
+            "high": 25495.31,
+            "midpoint": 25462.78,
+            "timeframe": "M5",
+            "timestamp": "2026-11-25T17:25:00.000Z",
+            "status": "UNMITIGATED",
+            "invalidationCondition": "Close below bullish OB low (25430.24)"
+          },
+          {
+            "direction": "bullish",
+            "low": 25020.87,
+            "high": 25104.51,
+            "midpoint": 25062.69,
+            "timeframe": "M5",
+            "timestamp": "2026-11-25T16:40:00.000Z",
+            "status": "UNMITIGATED",
+            "invalidationCondition": "Close below bullish OB low (25020.87)"
           },
           {
             "direction": "bearish",
-            "low": 27880.72,
-            "high": 28013.84,
-            "midpoint": 27947.28,
-            "timeframe": "H1",
-            "timestamp": "2026-11-13T20:30:00.000Z",
+            "low": 26182.37,
+            "high": 26219.56,
+            "midpoint": 26200.97,
+            "timeframe": "M5",
+            "timestamp": "2026-11-24T20:55:00.000Z",
             "status": "UNMITIGATED",
-            "invalidationCondition": "Close above bearish OB high (28013.84)"
+            "invalidationCondition": "Close above bearish OB high (26219.56)"
           },
           {
             "direction": "bearish",
-            "low": 27020.83,
-            "high": 27158.06,
-            "midpoint": 27089.45,
-            "timeframe": "H1",
-            "timestamp": "2026-11-18T20:30:00.000Z",
+            "low": 26120.87,
+            "high": 26274.39,
+            "midpoint": 26197.63,
+            "timeframe": "M15",
+            "timestamp": "2026-11-24T20:45:00.000Z",
             "status": "UNMITIGATED",
-            "invalidationCondition": "Close above bearish OB high (27158.06)"
+            "invalidationCondition": "Close above bearish OB high (26274.39)"
           },
           {
             "direction": "bearish",
@@ -41187,54 +41420,44 @@
         ],
         "fairValueGaps": [
           {
-            "direction": "bearish",
-            "low": 26223.88,
-            "high": 26691.33,
-            "midpoint": 26457.61,
-            "timeframe": "H1",
-            "timestamp": "2026-11-24T15:30:00.000Z",
+            "direction": "bullish",
+            "low": 25952.24,
+            "high": 26046.9,
+            "midpoint": 25999.57,
+            "timeframe": "M15",
+            "timestamp": "2026-11-25T21:00:00.000Z",
             "status": "UNMITIGATED",
-            "invalidationCondition": "Candle close above FVG upper bound (26691.33)"
+            "invalidationCondition": "Candle close below FVG lower bound (25952.24)"
           },
           {
-            "direction": "bearish",
+            "direction": "bullish",
+            "low": 25920.53,
+            "high": 25987.4,
+            "midpoint": 25953.97,
+            "timeframe": "M5",
+            "timestamp": "2026-11-25T20:50:00.000Z",
+            "status": "UNMITIGATED",
+            "invalidationCondition": "Candle close below FVG lower bound (25920.53)"
+          },
+          {
+            "direction": "bullish",
+            "low": 25909.84,
+            "high": 25920.68,
+            "midpoint": 25915.26,
+            "timeframe": "M5",
+            "timestamp": "2026-11-25T20:45:00.000Z",
+            "status": "UNMITIGATED",
+            "invalidationCondition": "Candle close below FVG lower bound (25909.84)"
+          },
+          {
+            "direction": "bullish",
             "low": 25439.32,
-            "high": 26070.06,
-            "midpoint": 25754.69,
-            "timeframe": "H1",
-            "timestamp": "2026-11-25T14:30:00.000Z",
-            "status": "MITIGATED",
-            "invalidationCondition": "Candle close above FVG upper bound (26070.06)"
-          },
-          {
-            "direction": "bearish",
-            "low": 25262.32,
-            "high": 26066.02,
-            "midpoint": 25664.17,
-            "timeframe": "H1",
-            "timestamp": "2026-11-25T15:30:00.000Z",
-            "status": "MITIGATED",
-            "invalidationCondition": "Candle close above FVG upper bound (26066.02)"
-          },
-          {
-            "direction": "bullish",
-            "low": 25262.32,
-            "high": 25443.33,
-            "midpoint": 25352.83,
-            "timeframe": "H1",
-            "timestamp": "2026-11-25T17:30:00.000Z",
+            "high": 25848.93,
+            "midpoint": 25644.13,
+            "timeframe": "H4",
+            "timestamp": "2026-11-25T20:00:00.000Z",
             "status": "UNMITIGATED",
-            "invalidationCondition": "Candle close below FVG lower bound (25262.32)"
-          },
-          {
-            "direction": "bullish",
-            "low": 25618.4,
-            "high": 25752.38,
-            "midpoint": 25685.39,
-            "timeframe": "H1",
-            "timestamp": "2026-11-25T18:30:00.000Z",
-            "status": "UNMITIGATED",
-            "invalidationCondition": "Candle close below FVG lower bound (25618.40)"
+            "invalidationCondition": "Candle close below FVG lower bound (25439.32)"
           },
           {
             "direction": "bullish",
@@ -41245,6 +41468,26 @@
             "timestamp": "2026-11-25T19:30:00.000Z",
             "status": "MITIGATED",
             "invalidationCondition": "Candle close below FVG lower bound (25857.46)"
+          },
+          {
+            "direction": "bullish",
+            "low": 25857.46,
+            "high": 25908.29,
+            "midpoint": 25882.88,
+            "timeframe": "M15",
+            "timestamp": "2026-11-25T18:45:00.000Z",
+            "status": "MITIGATED",
+            "invalidationCondition": "Candle close below FVG lower bound (25857.46)"
+          },
+          {
+            "direction": "bullish",
+            "low": 25618.4,
+            "high": 25752.38,
+            "midpoint": 25685.39,
+            "timeframe": "H1",
+            "timestamp": "2026-11-25T18:30:00.000Z",
+            "status": "UNMITIGATED",
+            "invalidationCondition": "Candle close below FVG lower bound (25618.40)"
           }
         ],
         "premiumDiscount": {
@@ -41285,71 +41528,71 @@
           "invalidationCondition": "Candle close above 26165.08"
         },
         {
-          "label": "S1 (H1 Swing Low)",
+          "label": "S1 (M5 Swing Low)",
           "category": "support",
-          "price": 25936.44,
-          "timeframe": "H1",
-          "timestamp": "2026-11-24T15:30:00.000Z",
+          "price": 26003.64,
+          "timeframe": "M5",
+          "timestamp": "2026-11-24T17:00:00.000Z",
           "status": "VALIDATED",
-          "invalidationCondition": "Candle close below 25936.44"
+          "invalidationCondition": "Candle close below 26003.64"
         },
         {
-          "label": "S1 (D1 Swing Low)",
+          "label": "S2 (M5 Swing Low)",
           "category": "support",
-          "price": 25086.36,
-          "timeframe": "D1",
-          "timestamp": "2026-01-02T14:30:00.000Z",
+          "price": 25960.87,
+          "timeframe": "M5",
+          "timestamp": "2026-11-25T19:20:00.000Z",
           "status": "VALIDATED",
-          "invalidationCondition": "Candle close below 25086.36"
+          "invalidationCondition": "Candle close below 25960.87"
         },
         {
-          "label": "BSL (H1)",
+          "label": "BSL (M5)",
           "category": "liquidity",
           "price": 26081.65,
-          "timeframe": "H1",
+          "timeframe": "M5",
           "timestamp": "2026-11-25T19:30:00.000Z",
           "status": "RESTING",
-          "invalidationCondition": "Swept when price trades above 26081.65"
+          "invalidationCondition": "Buy-side stops raided above 26081.65"
         },
         {
-          "label": "BSL (H1)",
+          "label": "EQH (M5)",
           "category": "liquidity",
-          "price": 26875.53,
-          "timeframe": "H1",
-          "timestamp": "2026-11-23T20:30:00.000Z",
+          "price": 26284.3,
+          "high": 26288.47,
+          "low": 26280.12,
+          "timeframe": "M5",
+          "timestamp": "2026-11-24T19:15:00.000Z",
           "status": "RESTING",
-          "invalidationCondition": "Swept when price trades above 26875.53"
+          "invalidationCondition": "Stop cluster swept above 26288.47"
         },
         {
-          "label": "SSL (H1)",
+          "label": "SSL (M5)",
           "category": "liquidity",
-          "price": 24978.3,
-          "timeframe": "H1",
-          "timestamp": "2026-11-25T14:30:00.000Z",
+          "price": 25848.93,
+          "timeframe": "M5",
+          "timestamp": "2026-11-25T20:35:00.000Z",
           "status": "RESTING",
-          "invalidationCondition": "Swept when price trades below 24978.30"
+          "invalidationCondition": "Sell-side stops raided below 25848.93"
         },
         {
-          "label": "EQL (H1)",
+          "label": "SSL (H4)",
           "category": "liquidity",
-          "price": 24946.69,
-          "high": 24978.3,
-          "low": 24915.07,
-          "timeframe": "H1",
-          "timestamp": "2026-11-25T14:30:00.000Z",
+          "price": 24915.07,
+          "timeframe": "H4",
+          "timestamp": "2026-11-20T20:00:00.000Z",
           "status": "RESTING",
-          "invalidationCondition": "Swept below 24915.07"
+          "invalidationCondition": "Sell-side stops raided below 24915.07"
         },
         {
-          "label": "Bearish OB (H1)",
+          "label": "Bearish OB (M15)",
           "category": "order_block",
-          "price": 27089.45,
-          "high": 27158.06,
-          "low": 27020.83,
-          "timeframe": "H1",
-          "timestamp": "2026-11-18T20:30:00.000Z",
+          "price": 26197.63,
+          "high": 26274.39,
+          "low": 26120.87,
+          "timeframe": "M15",
+          "timestamp": "2026-11-24T20:45:00.000Z",
           "status": "UNMITIGATED",
-          "invalidationCondition": "Close above bearish OB high (27158.06)"
+          "invalidationCondition": "Close above bearish OB high (26274.39)"
         },
         {
           "label": "Bearish OB (H1)",
@@ -41363,6 +41606,17 @@
           "invalidationCondition": "Close above bearish OB high (26274.39)"
         },
         {
+          "label": "Bullish FVG (M15)",
+          "category": "fvg",
+          "price": 25882.88,
+          "high": 25908.29,
+          "low": 25857.46,
+          "timeframe": "M15",
+          "timestamp": "2026-11-25T18:45:00.000Z",
+          "status": "MITIGATED",
+          "invalidationCondition": "Candle close below FVG lower bound (25857.46)"
+        },
+        {
           "label": "Bullish FVG (H1)",
           "category": "fvg",
           "price": 25685.39,
@@ -41372,17 +41626,6 @@
           "timestamp": "2026-11-25T18:30:00.000Z",
           "status": "UNMITIGATED",
           "invalidationCondition": "Candle close below FVG lower bound (25618.40)"
-        },
-        {
-          "label": "Bullish FVG (H1)",
-          "category": "fvg",
-          "price": 25889.4,
-          "high": 25921.34,
-          "low": 25857.46,
-          "timeframe": "H1",
-          "timestamp": "2026-11-25T19:30:00.000Z",
-          "status": "MITIGATED",
-          "invalidationCondition": "Candle close below FVG lower bound (25857.46)"
         }
       ],
       "bullishScenario": {
@@ -41391,15 +41634,15 @@
           26081.65,
           26165.08
         ],
-        "rationale": "Requires buyer defense of 25936.44 (H1) and expansion toward resting BSL at 26165.08."
+        "rationale": "Requires buyer defense of 26003.64 (M5) and expansion toward resting BSL at 26165.08."
       },
       "bearishScenario": {
-        "trigger": "Reject below 26081.65 supply / confirm 1H breakdown below 25936.44",
+        "trigger": "Reject below 26081.65 supply / confirm 1H breakdown below 26003.64",
         "targets": [
-          25936.44,
-          25086.36
+          26003.64,
+          25960.87
         ],
-        "rationale": "Requires seller defense at 26081.65 and liquidity draw into SSL at 25086.36."
+        "rationale": "Requires seller defense at 26081.65 and liquidity draw into SSL at 25960.87."
       },
       "invalidationConditions": {
         "primaryInvalidationPrice": 26274.39,
@@ -41424,10 +41667,10 @@
             "url": "https://finance.yahoo.com/video/axies-ventures-targets-copper-gold-192651351.html?.tsrc=rss"
           },
           {
-            "title": "HP Stock Just Had Its Best Day Since May and Blew Past Wall Street’s Price Target",
+            "title": "Wall Street Sees Upside in AstraZeneca PLC (AZN) as Shares Retreat",
             "source": "Yahoo Finance US Indices",
-            "publishedAt": "2026-11-26T20:02:17.000Z",
-            "url": "https://247wallst.com/investing/2026/11/26/hp-stock-just-had-its-best-day-since-may-and-blew-past-wall-streets-price-target/?.tsrc=rss"
+            "publishedAt": "2026-11-26T20:37:43.000Z",
+            "url": "https://finance.yahoo.com/healthcare/articles/wall-street-sees-upside-astrazeneca-203743976.html?.tsrc=rss"
           },
           {
             "title": "European stocks end higher on easing tariff fears, ECB leadership continuity",
@@ -41443,11 +41686,11 @@
           }
         ]
       },
-      "summary": "NASDAQ carries a Strong Bearish deterministic daily bias on 2026-11-26 (2026-11-26 NY session) with a 55% directional alignment score (Bullish 3 vs Bearish 58). Caution: Monthly (Bullish, score 78) diverges from Weekly (Bearish, score -57). Key invalidation: H4 or D1 candle close above 26274.39 invalidates the bearish structural bias.",
+      "summary": "NASDAQ carries a Bearish deterministic daily bias on 2026-11-26 (2026-11-26 NY session) with a 53% directional alignment score (Bullish 2 vs Bearish 55). Caution: Monthly (Bullish, score 78) diverges from Weekly (Bearish, score -57). Key invalidation: H4 or D1 candle close above 26274.39 invalidates the bearish structural bias.",
       "aiAnalyst": {
         "used": false,
         "model": null,
-        "error": "{\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}"
+        "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-4-hydrogen, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 10h53m52.681149555s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"model\":\"gemini-4-hydrogen\",\"location\":\"global\"},\"quotaValue\":\"20\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"39232s\"}]}}"
       }
     },
     "BTCUSD_2026-11-26": {
@@ -47392,6 +47635,22 @@
     ],
     "XAUUSD_2026-11-26": [
       {
+        "id": "XAUUSD_2026-11-26_1795727162828",
+        "snapshotId": "XAUUSD_2026-11-26",
+        "symbol": "XAUUSD",
+        "tradingDate": "2026-11-26",
+        "timestamp": "2026-11-26T21:06:02.828Z",
+        "currentPrice": 3567.45,
+        "priceDeltaFromSnapshot": 0.17,
+        "priceDeltaPct": 0,
+        "originalBias": "Strong Bearish",
+        "validityStatus": "VALID",
+        "h1Score": -43,
+        "m15Score": -62,
+        "m5Score": 14,
+        "reason": "Price (3567.45) respects the original Strong Bearish bias across H1 (-43), M15 (-62), and M5 (14)."
+      },
+      {
         "id": "XAUUSD_2026-11-26_1795725595984",
         "snapshotId": "XAUUSD_2026-11-26",
         "symbol": "XAUUSD",
@@ -47426,6 +47685,22 @@
     ],
     "BTCUSD_2026-11-26": [
       {
+        "id": "BTCUSD_2026-11-26_1795727164269",
+        "snapshotId": "BTCUSD_2026-11-26",
+        "symbol": "BTCUSD",
+        "tradingDate": "2026-11-26",
+        "timestamp": "2026-11-26T21:06:04.269Z",
+        "currentPrice": 60719.39,
+        "priceDeltaFromSnapshot": 35.45,
+        "priceDeltaPct": 0.06,
+        "originalBias": "Bearish",
+        "validityStatus": "WEAKENING",
+        "h1Score": 52,
+        "m15Score": 100,
+        "m5Score": 100,
+        "reason": "1H structure shifted opposite (52) alongside M15 (100) / M5 (100) while invalidation (61297.97) remains intact."
+      },
+      {
         "id": "BTCUSD_2026-11-26_1795725621220",
         "snapshotId": "BTCUSD_2026-11-26",
         "symbol": "BTCUSD",
@@ -47442,6 +47717,21 @@
       }
     ],
     "EURUSD_2026-11-26": [
+      {
+        "id": "EURUSD_2026-11-26_1795726711233",
+        "snapshotId": "EURUSD_2026-11-26",
+        "symbol": "EURUSD",
+        "tradingDate": "2026-11-26",
+        "timestamp": "2026-11-26T20:58:31.233Z",
+        "currentPrice": 1.0973,
+        "priceDeltaFromSnapshot": -0.0002,
+        "priceDeltaPct": -0.02,
+        "originalBias": "Strong Bearish",
+        "validityStatus": "WEAKENING",
+        "h1Score": 29,
+        "m15Score": -62,
+        "reason": "1H intraday structure shifted opposite (29) against Strong Bearish daily bias while invalidation (1.10047) remains intact."
+      },
       {
         "id": "EURUSD_2026-11-26_1795725289623",
         "snapshotId": "EURUSD_2026-11-26",
@@ -47460,6 +47750,22 @@
     ],
     "GBPUSD_2026-11-26": [
       {
+        "id": "GBPUSD_2026-11-26_1795727165637",
+        "snapshotId": "GBPUSD_2026-11-26",
+        "symbol": "GBPUSD",
+        "tradingDate": "2026-11-26",
+        "timestamp": "2026-11-26T21:06:05.637Z",
+        "currentPrice": 1.3108,
+        "priceDeltaFromSnapshot": -0.0001,
+        "priceDeltaPct": -0.01,
+        "originalBias": "Strong Bearish",
+        "validityStatus": "WEAKENING",
+        "h1Score": 43,
+        "m15Score": 67,
+        "m5Score": -5,
+        "reason": "1H structure shifted opposite (43) alongside M15 (67) / M5 (-5) while invalidation (1.31442) remains intact."
+      },
+      {
         "id": "GBPUSD_2026-11-26_1795725598655",
         "snapshotId": "GBPUSD_2026-11-26",
         "symbol": "GBPUSD",
@@ -47476,6 +47782,22 @@
       }
     ],
     "USDJPY_2026-11-26": [
+      {
+        "id": "USDJPY_2026-11-26_1795727166338",
+        "snapshotId": "USDJPY_2026-11-26",
+        "symbol": "USDJPY",
+        "tradingDate": "2026-11-26",
+        "timestamp": "2026-11-26T21:06:06.338Z",
+        "currentPrice": 159.27,
+        "priceDeltaFromSnapshot": 0.01,
+        "priceDeltaPct": 0.01,
+        "originalBias": "Bullish",
+        "validityStatus": "VALID",
+        "h1Score": 62,
+        "m15Score": 57,
+        "m5Score": 76,
+        "reason": "Price (159.270) respects the original Bullish bias across H1 (62), M15 (57), and M5 (76)."
+      },
       {
         "id": "USDJPY_2026-11-26_1795725622440",
         "snapshotId": "USDJPY_2026-11-26",
@@ -47528,6 +47850,24 @@
     ]
   },
   "jobLogs": [
+    {
+      "jobType": "daily_snapshot",
+      "symbol": "NASDAQ",
+      "tradingDate": "2026-11-26",
+      "status": "success",
+      "attempts": 1,
+      "id": "job_1795727167420_wnx3wl",
+      "executedAt": "2026-11-26T21:06:07.420Z"
+    },
+    {
+      "jobType": "daily_snapshot",
+      "symbol": "XAUUSD",
+      "tradingDate": "2026-11-26",
+      "status": "success",
+      "attempts": 1,
+      "id": "job_1795727167084_af0fyn",
+      "executedAt": "2026-11-26T21:06:07.084Z"
+    },
     {
       "jobType": "daily_snapshot",
       "symbol": "USOIL",
