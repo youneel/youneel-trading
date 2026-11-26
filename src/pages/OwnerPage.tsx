@@ -6,7 +6,6 @@ import {
   Mail,
   KeyRound,
   Gift,
-  Trophy,
   Activity,
   LogOut,
   AlertCircle,
@@ -20,7 +19,6 @@ import {
 import { Language, translations, translateApiError } from '../lib/i18n';
 import { useAuth, OwnerAuthDiagnostics } from '../context/AuthContext';
 import { GiveawayBuilderPanel } from '../components/owner/GiveawayBuilderPanel';
-import { BrokerCompetitionsPanel } from '../components/owner/BrokerCompetitionsPanel';
 
 interface OwnerPageProps {
   lang: Language;
@@ -38,7 +36,6 @@ interface SecurityOverview {
     created_at: string;
   }>;
   delivery: { configured: boolean; provider: string };
-  scheduler: { running: boolean; intervalMs: number; lastSyncFinishedAt: string | null };
   serviceRoleConfigured: boolean;
   diagnostics?: OwnerAuthDiagnostics;
 }
@@ -53,15 +50,12 @@ interface OwnerOverviewData {
     giveawaysTotal: number;
     giveawaysActive: number;
     giveawaysParticipants: number;
-    competitionsPublished: number;
-    competitionsPending: number;
     dailyAnalysesToday: number;
     contactInquiries: number;
   };
   health: {
     supabaseConnected: boolean;
     giveawaysTableReady: boolean;
-    competitionsTableReady: boolean;
     inquiriesTableReady: boolean;
     marketDataKeyConfigured: boolean;
     newsKeyConfigured: boolean;
@@ -69,7 +63,6 @@ interface OwnerOverviewData {
     ownerSessionSecretConfigured: boolean;
     emailDelivery: { configured: boolean; provider: string };
     analysisScheduler: { running: boolean };
-    competitionScheduler: { running: boolean };
   };
 }
 
@@ -289,7 +282,7 @@ export const OwnerPage: React.FC<OwnerPageProps> = ({ lang, onExitOwner }) => {
   const [diagRefreshing, setDiagRefreshing] = useState(false);
 
   // Verified Studio Tabs
-  const [activeTab, setActiveTab] = useState<'overview' | 'giveaways' | 'competitions' | 'users' | 'security'>('giveaways');
+  const [activeTab, setActiveTab] = useState<'overview' | 'giveaways' | 'users' | 'security'>('giveaways');
   const [securityData, setSecurityData] = useState<SecurityOverview | null>(null);
   const [overviewData, setOverviewData] = useState<OwnerOverviewData | null>(null);
   const [fundamentalStatus, setFundamentalStatus] = useState<FundamentalOwnerStatus | null>(null);
@@ -795,12 +788,11 @@ export const OwnerPage: React.FC<OwnerPageProps> = ({ lang, onExitOwner }) => {
         </div>
       </div>
 
-      {/* Studio Navigation Tabs (Giveaways vs Broker Competitions strictly isolated) */}
+      {/* Studio Navigation Tabs */}
       <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-black/5 dark:bg-white/5 self-start w-fit">
         {[
           { id: 'overview', label: t.ownerTabOverview, icon: LayoutDashboard },
           { id: 'giveaways', label: t.ownerTabGiveaways, icon: Gift },
-          { id: 'competitions', label: t.ownerTabCompetitions, icon: Trophy },
           { id: 'users', label: t.ownerTabUsers, icon: Users },
           { id: 'security', label: t.ownerTabSecurity, icon: Activity },
         ].map((tab) => {
@@ -841,13 +833,12 @@ export const OwnerPage: React.FC<OwnerPageProps> = ({ lang, onExitOwner }) => {
 
           {overviewData ? (
             <>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
                 {[
                   { label: t.metricUsersLabel, val: overviewData.counts.profiles },
                   { label: t.metricTradesLabel, val: `${overviewData.counts.tradesOpen} / ${overviewData.counts.tradesClosed}` },
                   { label: t.metricGiveawaysLabel, val: `${overviewData.counts.giveawaysActive} / ${overviewData.counts.giveawaysTotal}` },
                   { label: t.metricParticipantsLabel, val: overviewData.counts.giveawaysParticipants },
-                  { label: t.metricCompetitionsLabel, val: `${overviewData.counts.competitionsPublished} (${overviewData.counts.competitionsPending})` },
                   { label: t.metricInquiriesLabel, val: overviewData.counts.contactInquiries },
                 ].map((card) => (
                   <div key={card.label} className="p-4 rounded-2xl bg-white dark:bg-[#121214] border border-black/5 dark:border-white/10">
@@ -860,7 +851,6 @@ export const OwnerPage: React.FC<OwnerPageProps> = ({ lang, onExitOwner }) => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
                 {[
                   { label: 'Giveaways Tables', ok: overviewData.health.giveawaysTableReady },
-                  { label: 'Broker Competitions Tables', ok: overviewData.health.competitionsTableReady },
                   { label: 'Contact Inquiries Table', ok: overviewData.health.inquiriesTableReady },
                   { label: 'SUPABASE_SERVICE_ROLE_KEY', ok: overviewData.serviceRoleConfigured },
                   { label: 'OWNER_SESSION_SECRET', ok: overviewData.health.ownerSessionSecretConfigured },
@@ -955,13 +945,6 @@ export const OwnerPage: React.FC<OwnerPageProps> = ({ lang, onExitOwner }) => {
 
       {activeTab === 'giveaways' && (
         <GiveawayBuilderPanel
-          lang={lang}
-          accessToken={accessToken!}
-        />
-      )}
-
-      {activeTab === 'competitions' && (
-        <BrokerCompetitionsPanel
           lang={lang}
           accessToken={accessToken!}
         />
@@ -1086,22 +1069,12 @@ export const OwnerPage: React.FC<OwnerPageProps> = ({ lang, onExitOwner }) => {
             />
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-5 rounded-2xl bg-white dark:bg-[#121214] border border-black/5 dark:border-white/10 space-y-1 text-xs">
-              <div className="font-bold text-zinc-500">{t.emailDeliveryHeading}</div>
-              <div className="text-base font-bold text-zinc-950 dark:text-white">
-                {securityData?.delivery.configured
-                  ? `${securityData.delivery.provider.toUpperCase()} Connected`
-                  : t.otpDeliveryMissingTitle}
-              </div>
-            </div>
-            <div className="p-5 rounded-2xl bg-white dark:bg-[#121214] border border-black/5 dark:border-white/10 space-y-1 text-xs">
-              <div className="font-bold text-zinc-500">{t.schedulerStatusHeading}</div>
-              <div className="text-base font-bold text-zinc-950 dark:text-white tabular-nums">
-                {securityData?.scheduler.running
-                  ? `Active (${Math.round(securityData.scheduler.intervalMs / 3600000)}h cycle)`
-                  : 'Stopped'}
-              </div>
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#121214] border border-black/5 dark:border-white/10 space-y-1 text-xs">
+            <div className="font-bold text-zinc-500">{t.emailDeliveryHeading}</div>
+            <div className="text-base font-bold text-zinc-950 dark:text-white">
+              {securityData?.delivery.configured
+                ? `${securityData.delivery.provider.toUpperCase()} Connected`
+                : t.otpDeliveryMissingTitle}
             </div>
           </div>
 

@@ -22,9 +22,6 @@ const NewsPage = lazy(() =>
 const GiveawaysPage = lazy(() =>
   import('./pages/GiveawaysPage').then((m) => ({ default: m.GiveawaysPage }))
 );
-const CompetitionsPage = lazy(() =>
-  import('./pages/CompetitionsPage').then((m) => ({ default: m.CompetitionsPage }))
-);
 const BrokersPage = lazy(() =>
   import('./pages/BrokersPage').then((m) => ({ default: m.BrokersPage }))
 );
@@ -42,7 +39,6 @@ const VALID_TABS = [
   'journal',
   'news',
   'giveaways',
-  'competitions',
   'brokers',
   'contact',
 ];
@@ -292,9 +288,6 @@ export default function App() {
                 onOpenAuth={handleOpenAuth}
                 onNavigateOwner={() => handleTabChange('owner')}
               />
-            )}
-            {!isOwnerRoute && currentTab === 'competitions' && (
-              <CompetitionsPage lang={lang} />
             )}
             {!isOwnerRoute && currentTab === 'brokers' && <BrokersPage lang={lang} />}
             {!isOwnerRoute && currentTab === 'contact' && <ContactPage lang={lang} />}

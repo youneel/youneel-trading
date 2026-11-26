@@ -1303,7 +1303,7 @@ export const translations: Record<Language, Translations> = {
     uploadFailedFallback: 'Image upload failed. You can paste a verified HTTPS image URL below.',
 
     ownerStudioTitle: 'YOUNEEL Owner Studio',
-    ownerStudioSubtitle: 'Private verified control center for YOUNEEL GIVEAWAYS, Broker Competitions, and security auditing.',
+    ownerStudioSubtitle: 'Private verified control center for YOUNEEL GIVEAWAYS and security auditing.',
     ownerGateTitle: 'Private Owner Verification',
     ownerGateDesc: 'Sign in with your authorized Owner credentials, then complete single-use 5-minute email verification.',
     ownerOtpHeading: 'Email Verification Required',
@@ -2079,7 +2079,7 @@ export const translations: Record<Language, Translations> = {
     uploadFailedFallback: 'تعذر رفع الصورة. يمكنك لصق رابط صورة HTTPS موثق بالأسفل.',
 
     ownerStudioTitle: 'لوحة المالك الخاصة — YOUNEEL',
-    ownerStudioSubtitle: 'مركز التحكم الحصري والمحمي لإدارة جوائز YOUNEEL ومسابقات الوسطاء وسجل الأمان.',
+    ownerStudioSubtitle: 'مركز التحكم الحصري والمحمي لإدارة جوائز YOUNEEL وسجل الأمان.',
     ownerGateTitle: 'تسجيل دخول المالك والتحقق الثنائي',
     ownerGateDesc: 'قم بتسجيل الدخول ببيانات المالك المعتمدة، ثم أكمل التحقق عبر رمز البريد الإلكتروني الصالح لمرة واحدة لمدة 5 دقائق.',
     ownerOtpHeading: 'مطلوب رمز التحقق عبر البريد الإلكتروني',

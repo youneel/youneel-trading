@@ -66,17 +66,6 @@ import {
   getRecentAuditLogs,
 } from './server/ownerAuthService.js';
 import {
-  startCompetitionDiscoveryScheduler,
-  runDiscoverySync,
-  getPublicBrokerCompetitions,
-  getOwnerCompetitionsWorkspace,
-  upsertCompetitionDirect,
-  addBrokerSourceRecord,
-  deleteCompetitionRecord,
-  markAllNotificationsRead,
-  getCompetitionSchedulerStatus,
-} from './server/competitionDiscoveryService.js';
-import {
   ALL_SUPPORTED_SYMBOLS,
   ALL_TIMEFRAMES,
   SupportedSymbol,
@@ -1823,25 +1812,7 @@ app.delete('/api/admin/giveaways/:id', async (req: Request, res: Response) => {
 });
 
 // ============================================================================
-// 5. PUBLIC BROKER COMPETITIONS ENDPOINTS (SEPARATE FROM YOUNEEL GIVEAWAYS)
-// ============================================================================
-app.get('/api/competitions', async (_req: Request, res: Response) => {
-  const data = await getPublicBrokerCompetitions();
-  res.json({
-    ...data,
-    scheduler: getCompetitionSchedulerStatus(),
-  });
-});
-
-app.get('/api/competitions/featured', async (_req: Request, res: Response) => {
-  const data = await getPublicBrokerCompetitions();
-  res.json({
-    competitions: data.competitions.filter((c) => c.is_featured),
-  });
-});
-
-// ============================================================================
-// 5B. VALIDATED CONTACT INQUIRIES ENDPOINT (RATE-LIMITED + HONEYPOT GUARDED)
+// 5. VALIDATED CONTACT INQUIRIES ENDPOINT (RATE-LIMITED + HONEYPOT GUARDED)
 // ============================================================================
 export interface ContactInquiryRecord {
   id: string;
@@ -2293,7 +2264,6 @@ app.get('/api/owner/security', async (req: Request, res: Response) => {
   res.json({
     auditLogs,
     delivery: getEmailDeliveryStatus(),
-    scheduler: getCompetitionSchedulerStatus(),
     serviceRoleConfigured: isServiceRoleConfigured(),
     diagnostics: {
       supabaseAuthenticated: true,
@@ -2330,20 +2300,17 @@ app.get('/api/owner/overview', async (req: Request, res: Response) => {
     tradesRes,
     giveawaysRes,
     participantsRes,
-    competitionsRes,
     inquiriesRes,
   ] = await Promise.all([
     owner.db.from('profiles').select('id, role'),
     owner.db.from('trades').select('id, status'),
     owner.db.from('giveaways').select('id, status, is_published, is_archived'),
     owner.db.from('giveaway_participants').select('id', { count: 'exact', head: true }),
-    owner.db.from('broker_competitions').select('id, is_published, review_status'),
     owner.db.from('contact_inquiries').select('id, status'),
   ]);
 
   const trades = tradesRes.data || [];
   const giveaways = giveawaysRes.data || [];
-  const competitions = competitionsRes.data || [];
   const dbInquiries = inquiriesRes.data || [];
 
   res.json({
@@ -2356,15 +2323,12 @@ app.get('/api/owner/overview', async (req: Request, res: Response) => {
       giveawaysTotal: giveaways.length,
       giveawaysActive: giveaways.filter((g: any) => g.status === 'active' && g.is_published && !g.is_archived).length,
       giveawaysParticipants: typeof participantsRes.count === 'number' ? participantsRes.count : 0,
-      competitionsPublished: competitions.filter((c: any) => c.is_published).length,
-      competitionsPending: competitions.filter((c: any) => c.review_status === 'pending_review').length,
       dailyAnalysesToday: Object.keys(await getAllTodaySummariesAsync()).length,
       contactInquiries: inquiriesRes.error ? recentContactInquiries.length : dbInquiries.length,
     },
     health: {
       supabaseConnected: !profilesRes.error,
       giveawaysTableReady: !giveawaysRes.error || giveawaysRes.error.code !== 'PGRST205',
-      competitionsTableReady: !competitionsRes.error || competitionsRes.error.code !== 'PGRST205',
       inquiriesTableReady: !inquiriesRes.error || inquiriesRes.error.code !== 'PGRST205',
       marketDataKeyConfigured: marketKeyConfigured,
       newsKeyConfigured,
@@ -2372,7 +2336,6 @@ app.get('/api/owner/overview', async (req: Request, res: Response) => {
       ownerSessionSecretConfigured: isOwnerSessionSecretConfigured(),
       emailDelivery: getEmailDeliveryStatus(),
       analysisScheduler: getSchedulerStatus(),
-      competitionScheduler: getCompetitionSchedulerStatus(),
     },
   });
 });
@@ -2553,7 +2516,7 @@ app.post('/api/owner/storage/upload', async (req: Request, res: Response) => {
   const giveawayId = req.body?.giveawayId ? String(req.body.giveawayId) : null;
   const cropMetadata = req.body?.cropMetadata || {};
 
-  if (!['giveaway-media', 'competition-banners'].includes(bucket)) {
+  if (bucket !== 'giveaway-media') {
     res.status(400).json({ error: 'Invalid storage bucket' });
     return;
   }
@@ -3143,143 +3106,6 @@ app.delete('/api/owner/giveaways/:id', async (req: Request, res: Response) => {
   res.json({ deleted: true });
 });
 
-// --- Owner Broker Competitions Management APIs (Independent from Giveaways) ---
-app.get('/api/owner/competitions', async (req: Request, res: Response) => {
-  const owner = await requireVerifiedOwner(req, res);
-  if (!owner) return;
-
-  const workspace = await getOwnerCompetitionsWorkspace(owner.db);
-  res.json(workspace);
-});
-
-app.post('/api/owner/competitions/sync', async (req: Request, res: Response) => {
-  const owner = await requireVerifiedOwner(req, res);
-  if (!owner) return;
-
-  const syncResult = await runDiscoverySync({
-    trigger: 'manual',
-    db: owner.db,
-    force: true,
-  });
-
-  await recordOwnerAudit({
-    userId: owner.user.id,
-    email: owner.user.email || '',
-    action: 'owner.competitions.sync',
-    resourceType: 'broker_competitions',
-    details: { results: syncResult.results },
-    ip: getRequestIp(req),
-    db: owner.db,
-  });
-
-  const workspace = await getOwnerCompetitionsWorkspace(owner.db);
-  res.json({ syncResult, ...workspace });
-});
-
-app.post('/api/owner/competitions', async (req: Request, res: Response) => {
-  const owner = await requireVerifiedOwner(req, res);
-  if (!owner) return;
-
-  const b = req.body || {};
-  if (!b.title || !b.official_source_url || !b.broker_slug) {
-    res.status(400).json({ error: 'Broker, competition title, and official source URL are required.' });
-    return;
-  }
-
-  try {
-    const result = await upsertCompetitionDirect(owner.db, b);
-    await recordOwnerAudit({
-      userId: owner.user.id,
-      email: owner.user.email || '',
-      action: 'owner.competition.created',
-      resourceType: 'broker_competition',
-      resourceId: result.competition.id,
-      details: { title: result.competition.title, broker: result.competition.broker_slug },
-      ip: getRequestIp(req),
-      db: owner.db,
-    });
-    res.json(result);
-  } catch (err: any) {
-    res.status(500).json({ error: err?.message || 'Failed to save broker competition' });
-  }
-});
-
-app.patch('/api/owner/competitions/:id', async (req: Request, res: Response) => {
-  const owner = await requireVerifiedOwner(req, res);
-  if (!owner) return;
-
-  const id = req.params.id;
-  const b = req.body || {};
-
-  try {
-    const result = await upsertCompetitionDirect(owner.db, b, id);
-    await recordOwnerAudit({
-      userId: owner.user.id,
-      email: owner.user.email || '',
-      action: 'owner.competition.updated',
-      resourceType: 'broker_competition',
-      resourceId: id,
-      details: { status: result.competition.status, review_status: result.competition.review_status },
-      ip: getRequestIp(req),
-      db: owner.db,
-    });
-    res.json(result);
-  } catch (err: any) {
-    res.status(500).json({ error: err?.message || 'Failed to update broker competition' });
-  }
-});
-
-app.delete('/api/owner/competitions/:id', async (req: Request, res: Response) => {
-  const owner = await requireVerifiedOwner(req, res);
-  if (!owner) return;
-
-  await deleteCompetitionRecord(owner.db, req.params.id);
-  await recordOwnerAudit({
-    userId: owner.user.id,
-    email: owner.user.email || '',
-    action: 'owner.competition.deleted',
-    resourceType: 'broker_competition',
-    resourceId: req.params.id,
-    ip: getRequestIp(req),
-    db: owner.db,
-  });
-
-  res.json({ deleted: true });
-});
-
-app.post('/api/owner/brokers', async (req: Request, res: Response) => {
-  const owner = await requireVerifiedOwner(req, res);
-  if (!owner) return;
-
-  const b = req.body || {};
-  if (!b.broker_slug || !b.broker_name || !b.official_website_url || !b.competition_source_url) {
-    res.status(400).json({ error: 'All broker source fields are required.' });
-    return;
-  }
-
-  const source = await addBrokerSourceRecord(owner.db, b);
-  await recordOwnerAudit({
-    userId: owner.user.id,
-    email: owner.user.email || '',
-    action: 'owner.broker_source.added',
-    resourceType: 'broker_source',
-    resourceId: source.broker_slug,
-    details: { name: source.broker_name },
-    ip: getRequestIp(req),
-    db: owner.db,
-  });
-
-  res.json({ source });
-});
-
-app.post('/api/owner/notifications/read', async (req: Request, res: Response) => {
-  const owner = await requireVerifiedOwner(req, res);
-  if (!owner) return;
-
-  await markAllNotificationsRead(owner.db);
-  res.json({ ok: true });
-});
-
 app.get('/api/owner/fundamental/status', async (req: Request, res: Response) => {
   const owner = await requireVerifiedOwner(req, res);
   if (!owner) return;
@@ -3332,12 +3158,6 @@ app.get('/api/cron/sync', async (req: Request, res: Response) => {
     results.fundamental = await syncFundamentalEvents(false);
   } catch (err: any) {
     results.fundamentalError = err?.message || 'Fundamental sync failed';
-  }
-
-  try {
-    results.competitions = await runDiscoverySync({ trigger: 'scheduled' });
-  } catch (err: any) {
-    results.competitionsError = err?.message || 'Competition sync failed';
   }
 
   try {
@@ -3431,10 +3251,9 @@ async function startServer() {
     });
   });
 
-  // Persistent background daily analysis, fundamental macro, & broker competition schedulers
+  // Persistent background daily analysis & fundamental macro schedulers
   startDailyAnalysisScheduler();
   startFundamentalAnalysisScheduler();
-  startCompetitionDiscoveryScheduler();
 
   httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`YOUNEEL TRADING server running at http://0.0.0.0:${PORT}`);

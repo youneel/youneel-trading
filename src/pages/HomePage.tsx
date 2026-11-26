@@ -6,7 +6,6 @@ import {
   Layers,
   Cpu,
   Award,
-  Trophy,
   Gift,
   Newspaper,
   BarChart3,
@@ -15,10 +14,6 @@ import {
 import { Language, translations, translateFreshness } from '../lib/i18n';
 import { MarketQuote, SymbolQuoteError } from '../hooks/useLivePrices';
 import { ALL_SUPPORTED_SYMBOLS, INSTRUMENT_SPECS, SupportedSymbol } from '../lib/tradingMath';
-import {
-  BrokerCompetitionCard,
-  PublicBrokerCompetition,
-} from '../components/BrokerCompetitionCard';
 import { GiveawayStyledCard } from '../components/GiveawayStyledCard';
 import { GiveawayItem } from '../lib/giveawayTemplates';
 import { MarketChartBackdrop } from '../components/MarketChartBackdrop';
@@ -62,7 +57,6 @@ const HomePageInner: React.FC<HomePageProps> = ({
   const t = translations[lang];
   const { user, accessToken } = useAuth();
   const { formatDate } = useTimezone();
-  const [featuredCompetitions, setFeaturedCompetitions] = useState<PublicBrokerCompetition[]>([]);
   const [analysisSummaries, setAnalysisSummaries] = useState<HomeAnalysisSummary[]>([]);
   const [activeGiveaways, setActiveGiveaways] = useState<GiveawayItem[]>([]);
   const [latestNews, setLatestNews] = useState<HomeNewsHeadline[]>([]);
@@ -70,14 +64,6 @@ const HomePageInner: React.FC<HomePageProps> = ({
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/competitions/featured', { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && Array.isArray(data.competitions)) {
-          setFeaturedCompetitions(data.competitions);
-        }
-      })
-      .catch(() => {});
 
     fetch('/api/analysis/summaries', { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
@@ -342,39 +328,6 @@ const HomePageInner: React.FC<HomePageProps> = ({
                 onOpenAuth={onOpenAuth}
                 onEnterClick={() => onNavigate('giveaways')}
               />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Featured Broker Competitions (Strict separation from YOUNEEL GIVEAWAYS) */}
-      {featuredCompetitions.length > 0 && (
-        <section className="max-w-6xl mx-auto px-4 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400">
-                <Trophy className="w-4 h-4" />
-                <span>{t.navCompetitions}</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
-                {t.featuredCompetitionsTitle}
-              </h2>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400 max-w-2xl">
-                {t.featuredCompetitionsDesc}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('competitions')}
-              className="self-start sm:self-auto px-4 py-2 rounded-xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold hover:opacity-90 transition-opacity flex items-center gap-1.5 shrink-0"
-            >
-              <span>{t.viewAllCompetitionsBtn}</span>
-              <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
-            </button>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            {featuredCompetitions.map((comp) => (
-              <BrokerCompetitionCard key={comp.id} competition={comp} lang={lang} />
             ))}
           </div>
         </section>
