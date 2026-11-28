@@ -117,6 +117,8 @@ export interface Translations {
   smcOverlayLabel: string;
   expandChartTitle: string;
   showSidebarTitle: string;
+  chartFullscreenEnter: string;
+  chartFullscreenExit: string;
   watchlistLabel: string;
   marketsCountLabel: string;
   dailyBiasQuantTitle: string;
@@ -902,6 +904,8 @@ export const translations: Record<Language, Translations> = {
     smcOverlayLabel: 'S/R, Pivot, OB & Liquidity',
     expandChartTitle: 'Expand Chart Full Width',
     showSidebarTitle: 'Show Watchlist & Analysis',
+    chartFullscreenEnter: 'Full Screen',
+    chartFullscreenExit: 'Exit Full Screen',
     watchlistLabel: 'Watchlist',
     marketsCountLabel: '8 Markets',
     dailyBiasQuantTitle: 'Daily Bias & Quant',
@@ -1678,6 +1682,8 @@ export const translations: Record<Language, Translations> = {
     smcOverlayLabel: 'الدعوم والمقاومات والسيولة و OB',
     expandChartTitle: 'توسيع المخطط بعرض كامل',
     showSidebarTitle: 'إظهار قائمة المراقبة والتحليل',
+    chartFullscreenEnter: 'ملء الشاشة',
+    chartFullscreenExit: 'إنهاء ملء الشاشة',
     watchlistLabel: 'قائمة المراقبة',
     marketsCountLabel: '8 أسواق',
     dailyBiasQuantTitle: 'التحيز اليومي والتحليل الكمي',

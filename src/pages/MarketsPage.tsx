@@ -16,6 +16,8 @@ import {
   ArrowUpRight,
   Wifi,
   WifiOff,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import {
   Language,
@@ -147,6 +149,7 @@ const MarketsPageInner: React.FC<MarketsPageProps> = ({
   const [showEMAs, setShowEMAs] = useState<boolean>(true);
   const [showLevels, setShowLevels] = useState<boolean>(true);
   const [bottomTab, setBottomTab] = useState<BottomTab>('positions');
+  const [isChartFullscreen, setIsChartFullscreen] = useState<boolean>(false);
 
   // Quick Order Modal
   const [orderModalOpen, setOrderModalOpen] = useState(false);
@@ -491,6 +494,45 @@ const MarketsPageInner: React.FC<MarketsPageProps> = ({
       ? calculateRequiredMarginSafe(currentPrice, computedLot, selectedSymbol)
       : 0;
 
+  const enterChartFullscreen = useCallback(() => {
+    setSettingsOpen(false);
+    setIsChartFullscreen(true);
+  }, []);
+
+  const exitChartFullscreen = useCallback(() => {
+    setIsChartFullscreen(false);
+  }, []);
+
+  const toggleChartFullscreen = useCallback(() => {
+    if (isChartFullscreen) {
+      exitChartFullscreen();
+    } else {
+      enterChartFullscreen();
+    }
+  }, [isChartFullscreen, enterChartFullscreen, exitChartFullscreen]);
+
+  useEffect(() => {
+    if (!isChartFullscreen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        exitChartFullscreen();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isChartFullscreen, exitChartFullscreen]);
+
+  useEffect(() => {
+    if (!isChartFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isChartFullscreen]);
+
   return (
     <div className="w-full lg:h-[calc(100dvh-64px)] lg:min-h-[680px] flex flex-col p-1.5 sm:p-2 gap-1.5 sm:gap-2 lg:overflow-hidden min-w-0">
       {/* 1. COMPACT FULL-WIDTH TOP TOOLBAR */}
@@ -730,6 +772,22 @@ const MarketsPageInner: React.FC<MarketsPageProps> = ({
             {sidebarOpen ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
           </button>
 
+          {/* Chart Full Screen */}
+          <button
+            type="button"
+            onClick={toggleChartFullscreen}
+            title={isChartFullscreen ? t.chartFullscreenExit : t.chartFullscreenEnter}
+            aria-label={isChartFullscreen ? t.chartFullscreenExit : t.chartFullscreenEnter}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
+              isChartFullscreen
+                ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 border-transparent'
+                : 'border-black/10 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-black/5 dark:hover:bg-white/5'
+            }`}
+          >
+            {isChartFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+            <span className="hidden xl:inline">{isChartFullscreen ? t.chartFullscreenExit : t.chartFullscreenEnter}</span>
+          </button>
+
           {/* Refresh */}
           <button
             type="button"
@@ -796,29 +854,145 @@ const MarketsPageInner: React.FC<MarketsPageProps> = ({
         {/* PRIMARY CHART CANVAS */}
         <section
           aria-label={t.marketsTitle}
-          className="min-w-0 min-h-[480px] lg:min-h-0 lg:h-full rounded-xl overflow-hidden border border-black/10 dark:border-white/10 bg-white dark:bg-[#121214]"
+          className={
+            isChartFullscreen
+              ? 'fixed inset-0 z-[70] w-screen h-dvh flex flex-col bg-white dark:bg-[#0c0c0e] overflow-hidden'
+              : 'min-w-0 min-h-[480px] lg:min-h-0 lg:h-full flex flex-col rounded-xl overflow-hidden border border-black/10 dark:border-white/10 bg-white dark:bg-[#121214]'
+          }
         >
-          <CandlestickChart
-            candles={candles}
-            symbol={selectedSymbol}
-            timeframe={selectedTimeframe}
-            theme={theme}
-            lang={lang}
-            chartMode={chartMode}
-            chartStyle={chartStyle}
-            showDrawingTools={showDrawingTools}
-            showEMAs={showEMAs}
-            showLevels={showLevels}
-            supportLevels={supportLevels}
-            resistanceLevels={resistanceLevels}
-            pivot={analysis?.levels.pivot}
-            orderBlocks={orderBlocks}
-            fairValueGaps={fairValueGaps}
-            liquidityPools={liquidityPools}
-            dataSource={marketMeta?.source}
-            fillHeight={true}
-            livePrice={currentPrice}
-          />
+          {isChartFullscreen ? (
+            <div className="shrink-0 px-3 py-1.5 border-b border-black/10 dark:border-white/10 bg-zinc-50 dark:bg-[#121214] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                <select
+                  aria-label={t.instrumentSelectorAria}
+                  value={selectedSymbol}
+                  onChange={(e) => setSelectedSymbol(e.target.value as SupportedSymbol)}
+                  className="px-2 py-1 rounded-lg border border-black/10 dark:border-white/15 bg-white dark:bg-zinc-900 text-xs font-extrabold text-zinc-950 dark:text-white"
+                >
+                  {ALL_SUPPORTED_SYMBOLS.map((sym) => (
+                    <option key={sym} value={sym}>
+                      {sym} — {INSTRUMENT_SPECS[sym].shortName}
+                    </option>
+                  ))}
+                </select>
+
+                <div className="flex items-baseline gap-1.5" dir="ltr">
+                  <span className="text-sm sm:text-base font-extrabold font-mono tabular-nums text-zinc-950 dark:text-white">
+                    {currentPrice !== undefined ? formatPrice(currentPrice) : t.statusUnavailable}
+                  </span>
+                  {change24h !== undefined && (
+                    <span
+                      className={`text-[11px] font-bold font-mono tabular-nums ${
+                        isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+                      }`}
+                    >
+                      {isPositive ? '+' : ''}
+                      {change24h.toFixed(2)}%
+                    </span>
+                  )}
+                </div>
+
+                <div
+                  className="flex items-center gap-0.5 p-0.5 rounded-lg bg-zinc-200/70 dark:bg-zinc-900 border border-black/5 dark:border-white/10"
+                  dir="ltr"
+                >
+                  {ALL_TIMEFRAMES.map((tf) => (
+                    <button
+                      key={tf}
+                      type="button"
+                      onClick={() => setSelectedTimeframe(tf)}
+                      className={`px-2 py-0.5 rounded-md text-[11px] font-semibold font-mono transition-colors ${
+                        selectedTimeframe === tf
+                          ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-xs'
+                          : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
+                      }`}
+                    >
+                      {TIMEFRAME_LABELS[tf]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 ms-auto">
+                <div className="hidden sm:flex items-center gap-0.5 p-0.5 rounded-lg bg-zinc-200/70 dark:bg-zinc-900 border border-black/5 dark:border-white/10 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setChartMode('tradingview')}
+                    className={`px-2 py-0.5 rounded-md font-semibold ${
+                      chartMode === 'tradingview'
+                        ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-xs'
+                        : 'text-zinc-500'
+                    }`}
+                  >
+                    {t.chartEngineTradingView}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setChartMode('backend')}
+                    className={`px-2 py-0.5 rounded-md font-semibold ${
+                      chartMode === 'backend'
+                        ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-xs'
+                        : 'text-zinc-500'
+                    }`}
+                  >
+                    {t.chartEngineQuant}
+                  </button>
+                </div>
+
+                {chartMode === 'tradingview' && (
+                  <button
+                    type="button"
+                    onClick={() => setShowDrawingTools((v) => !v)}
+                    className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-colors ${
+                      showDrawingTools
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                        : 'border-black/10 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300'
+                    }`}
+                  >
+                    {t.drawingToolbarLabel}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={exitChartFullscreen}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold hover:opacity-90 transition-opacity"
+                >
+                  <Minimize2 className="w-3.5 h-3.5" />
+                  <span>{t.chartFullscreenExit}</span>
+                  <span className="hidden md:inline text-[10px] opacity-60 font-mono" dir="ltr">
+                    ESC
+                  </span>
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          <div key="terminal-chart-host" className="flex-1 min-h-0 flex flex-col">
+            <CandlestickChart
+              candles={candles}
+              symbol={selectedSymbol}
+              timeframe={selectedTimeframe}
+              theme={theme}
+              lang={lang}
+              chartMode={chartMode}
+              chartStyle={chartStyle}
+              showDrawingTools={showDrawingTools}
+              showEMAs={showEMAs}
+              showLevels={showLevels}
+              supportLevels={supportLevels}
+              resistanceLevels={resistanceLevels}
+              pivot={analysis?.levels.pivot}
+              orderBlocks={orderBlocks}
+              fairValueGaps={fairValueGaps}
+              liquidityPools={liquidityPools}
+              dataSource={marketMeta?.source}
+              fillHeight={true}
+              livePrice={currentPrice}
+              isFullscreen={isChartFullscreen}
+              onToggleFullscreen={toggleChartFullscreen}
+            />
+          </div>
         </section>
 
         {/* RIGHT SIDEBAR */}

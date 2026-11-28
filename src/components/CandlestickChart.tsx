@@ -16,6 +16,7 @@ import {
   isSupportedSymbol,
 } from '../lib/tradingMath';
 import { FairValueGap, LiquidityPool, OrderBlock } from '../lib/analysisEngine';
+import { Maximize2, Minimize2 } from 'lucide-react';
 import { Language, translations } from '../lib/i18n';
 
 export type ChartMode = 'tradingview' | 'backend';
@@ -41,6 +42,8 @@ interface CandlestickChartProps {
   dataSource?: string;
   fillHeight?: boolean;
   livePrice?: number;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
 }
 
 export const TRADINGVIEW_SYMBOL_MAP: Record<string, { tvSymbol: string; feedLabel: string }> =
@@ -81,6 +84,8 @@ const CandlestickChartInner: React.FC<CandlestickChartProps> = ({
   dataSource,
   fillHeight = false,
   livePrice,
+  isFullscreen = false,
+  onToggleFullscreen,
 }) => {
   const t = translations[lang];
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -507,7 +512,9 @@ const CandlestickChartInner: React.FC<CandlestickChartProps> = ({
   }, [chartMode, livePrice]);
 
   const stageClasses = fillHeight
-    ? 'w-full min-w-0 flex-1 min-h-[420px]'
+    ? isFullscreen
+      ? 'w-full min-w-0 flex-1 min-h-0'
+      : 'w-full min-w-0 flex-1 min-h-[420px]'
     : 'w-full min-w-0 h-[480px] sm:h-[580px] md:h-[660px] lg:h-[720px] xl:h-[760px]';
 
   return (
@@ -548,6 +555,7 @@ const CandlestickChartInner: React.FC<CandlestickChartProps> = ({
             }}
             className="w-full h-full border-0 block select-none"
             scrolling="no"
+            allow="fullscreen"
             allowFullScreen
           />
         </div>
@@ -582,14 +590,38 @@ const CandlestickChartInner: React.FC<CandlestickChartProps> = ({
         </div>
       )}
 
-      {/* Feed Provenance Bar */}
-      <div className="px-3 py-1 border-t border-black/5 dark:border-white/10 bg-zinc-50/80 dark:bg-[#101013] flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0">
-        <span dir="ltr">{chartMode === 'tradingview' ? tvMeta.feedLabel : dataSource || symbol}</span>
-        <span>
-          {chartMode === 'tradingview'
-            ? t.tvChartProvenanceBadge
-            : t.backendChartProvenanceBadge}
+      {/* Feed Provenance & Window Controls Bar */}
+      <div className="px-3 py-1.5 border-t border-black/5 dark:border-white/10 bg-zinc-50/80 dark:bg-[#101013] flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0">
+        <span dir="ltr" className="font-medium text-zinc-700 dark:text-zinc-300">
+          {chartMode === 'tradingview' ? tvMeta.feedLabel : dataSource || symbol}
         </span>
+        <div className="flex items-center gap-3 ms-auto">
+          <span className="hidden sm:inline">
+            {chartMode === 'tradingview'
+              ? t.tvChartProvenanceBadge
+              : t.backendChartProvenanceBadge}
+          </span>
+          {onToggleFullscreen && (
+            <button
+              type="button"
+              onClick={onToggleFullscreen}
+              title={isFullscreen ? t.chartFullscreenExit : t.chartFullscreenEnter}
+              aria-label={isFullscreen ? t.chartFullscreenExit : t.chartFullscreenEnter}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                isFullscreen
+                  ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950'
+                  : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/10'
+              }`}
+            >
+              {isFullscreen ? (
+                <Minimize2 className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <Maximize2 className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span>{isFullscreen ? t.chartFullscreenExit : t.chartFullscreenEnter}</span>
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
