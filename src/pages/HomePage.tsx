@@ -17,6 +17,7 @@ import { ALL_SUPPORTED_SYMBOLS, INSTRUMENT_SPECS, SupportedSymbol } from '../lib
 import { GiveawayStyledCard } from '../components/GiveawayStyledCard';
 import { GiveawayItem } from '../lib/giveawayTemplates';
 import { MarketChartBackdrop } from '../components/MarketChartBackdrop';
+import { EngravedGoldHero } from '../components/EngravedGoldHero';
 import { useAuth } from '../context/AuthContext';
 import { useTimezone } from '../context/TimezoneContext';
 
@@ -132,45 +133,42 @@ const HomePageInner: React.FC<HomePageProps> = ({
   return (
     <div className="relative isolate overflow-hidden min-h-[calc(100vh-4rem)]">
       <MarketChartBackdrop />
-      <div className="relative z-10 space-y-16 py-6 sm:py-12">
-      {/* Hero Section */}
-      <section className="text-center max-w-4xl mx-auto px-4 space-y-6">
-        <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
-          {t.heroTag}
-        </p>
+      <div className="relative z-10 space-y-16 py-4 sm:py-8">
+      {/* Engraved Gold-Foil Roman Capitals Hero with Circular Beam over MarketChartBackdrop */}
+      <EngravedGoldHero
+        text={t.heroTitle}
+        lang={lang}
+        tagline={t.heroTag}
+        subtitle={t.heroSubtitle}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => onNavigate('markets')}
+              className="px-6 py-3 rounded-xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 font-semibold text-sm hover:opacity-90 transition-all shadow-sm flex items-center gap-2"
+            >
+              <span>{t.exploreMarkets}</span>
+              <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+            </button>
 
-        <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-zinc-950 dark:text-white leading-[1.1] text-balance">
-          {t.heroTitle}
-        </h1>
+            <button
+              type="button"
+              onClick={() => onNavigate('analysis')}
+              className="px-6 py-3 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-zinc-900 dark:text-white font-semibold text-sm border border-black/10 dark:border-white/10 transition-all flex items-center gap-2"
+            >
+              <span>{t.navAnalysis}</span>
+            </button>
 
-        <p className="text-lg sm:text-xl text-zinc-600 dark:text-zinc-400 font-normal max-w-2xl mx-auto leading-relaxed text-balance">
-          {t.heroSubtitle}
-        </p>
-
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <button
-            onClick={() => onNavigate('markets')}
-            className="px-6 py-3 rounded-xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 font-semibold text-sm hover:opacity-90 transition-all shadow-sm flex items-center gap-2"
-          >
-            <span>{t.exploreMarkets}</span>
-            <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-          </button>
-
-          <button
-            onClick={() => onNavigate('analysis')}
-            className="px-6 py-3 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-zinc-900 dark:text-white font-semibold text-sm border border-black/10 dark:border-white/10 transition-all flex items-center gap-2"
-          >
-            <span>{t.navAnalysis}</span>
-          </button>
-
-          <button
-            onClick={() => onNavigate('journal')}
-            className="px-6 py-3 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-zinc-900 dark:text-white font-semibold text-sm border border-black/10 dark:border-white/10 transition-all flex items-center gap-2"
-          >
-            <span>{t.openJournal}</span>
-          </button>
-        </div>
-      </section>
+            <button
+              type="button"
+              onClick={() => onNavigate('journal')}
+              className="px-6 py-3 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-zinc-900 dark:text-white font-semibold text-sm border border-black/10 dark:border-white/10 transition-all flex items-center gap-2"
+            >
+              <span>{t.openJournal}</span>
+            </button>
+          </>
+        }
+      />
 
       {/* Live 8-Instrument Market Quick-Cards */}
       <section className="max-w-6xl mx-auto px-4">
