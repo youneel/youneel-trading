@@ -12,21 +12,10 @@ interface EngravedGoldHeroProps {
 interface GlyphNodeData {
   char: string;
   baseEl: HTMLSpanElement | null;
-  foilEl: HTMLSpanElement | null;
   cx: number;
   cy: number;
   w: number;
   h: number;
-}
-
-interface FoilFlake {
-  x: number;
-  y: number;
-  glyphIdx: number;
-  facetAngle: number;
-  phase: number;
-  size: number;
-  freq: number;
 }
 
 interface DustMote {
@@ -190,27 +179,22 @@ export const EngravedGoldHero: React.FC<EngravedGoldHeroProps> = ({
     let textCenterX = 400;
     let textCenterY = 200;
 
-    let flakes: FoilFlake[] = [];
     let motes: DustMote[] = [];
 
     const seedDustMotes = (w: number, h: number) => {
-      const count = w < 640 ? 34 : 58;
+      const count = w < 640 ? 26 : 44;
       motes = Array.from({ length: count }, (_, i) => ({
         x: Math.random() * w,
         y: Math.random() * h,
         vx: (Math.random() - 0.5) * 8.5,
         vy: -3.5 - Math.random() * 7.5,
-        size: 0.7 + Math.random() * 1.45,
+        size: 0.7 + Math.random() * 1.35,
         phase: i * 0.73 + Math.random() * Math.PI * 2,
         depth: 0.45 + Math.random() * 0.55,
       }));
     };
 
-    /**
-     * Measures exact DOM character positions and samples pixel-accurate gold foil flake
-     * anchors exclusively inside the rendered letter faces.
-     */
-    const measureGlyphsAndSeedFlakes = () => {
+    const measureGlyphs = () => {
       const stageRect = stage.getBoundingClientRect();
       if (stageRect.width < 10 || stageRect.height < 10) return;
 
@@ -218,24 +202,6 @@ export const EngravedGoldHero: React.FC<EngravedGoldHeroProps> = ({
       let maxX = -Infinity;
       let minY = Infinity;
       let maxY = -Infinity;
-
-      const offscreen = document.createElement('canvas');
-      offscreen.width = Math.max(1, Math.floor(stageRect.width));
-      offscreen.height = Math.max(1, Math.floor(stageRect.height));
-      const octx = offscreen.getContext('2d', { willReadFrequently: true });
-
-      const computedH1 = window.getComputedStyle(headline);
-      const fontSizePx = parseFloat(computedH1.fontSize) || 48;
-      const fontWeight = computedH1.fontWeight || '700';
-      const fontFamily = computedH1.fontFamily || 'Cinzel, serif';
-
-      if (octx) {
-        octx.clearRect(0, 0, offscreen.width, offscreen.height);
-        octx.fillStyle = '#ffffff';
-        octx.textBaseline = 'middle';
-        octx.textAlign = 'center';
-        octx.font = `${fontWeight} ${fontSizePx}px ${fontFamily}`;
-      }
 
       const nodes = glyphNodesRef.current;
       for (let i = 0; i < nodes.length; i++) {
@@ -254,11 +220,6 @@ export const EngravedGoldHero: React.FC<EngravedGoldHeroProps> = ({
           maxX = Math.max(maxX, relLeft + r.width);
           minY = Math.min(minY, relTop);
           maxY = Math.max(maxY, relTop + r.height);
-
-          if (octx) {
-            const drawChar = isArabic ? node.char : node.char.toUpperCase();
-            octx.fillText(drawChar, node.cx, node.cy + fontSizePx * 0.03);
-          }
         }
       }
 
@@ -277,39 +238,6 @@ export const EngravedGoldHero: React.FC<EngravedGoldHeroProps> = ({
         textCenterX = stageRect.width * 0.5;
         textCenterY = stageRect.height * 0.48;
       }
-
-      // Sample real letter-face pixels so foil flakes sparkle strictly on the gold glyphs
-      const nextFlakes: FoilFlake[] = [];
-      if (octx) {
-        const imgData = octx.getImageData(0, 0, offscreen.width, offscreen.height).data;
-        const maxFlakes = stageRect.width < 640 ? 85 : 155;
-        let attempts = 0;
-
-        while (nextFlakes.length < maxFlakes && attempts < 4500 && nodes.length > 0) {
-          attempts++;
-          const gIdx = Math.floor(Math.random() * nodes.length);
-          const g = nodes[gIdx];
-          if (!g || g.w < 2 || g.h < 4) continue;
-
-          const px = Math.floor(g.cx - g.w * 0.45 + Math.random() * g.w * 0.9);
-          const py = Math.floor(g.cy - g.h * 0.36 + Math.random() * g.h * 0.72);
-          if (px < 0 || py < 0 || px >= offscreen.width || py >= offscreen.height) continue;
-
-          const alpha = imgData[(py * offscreen.width + px) * 4 + 3];
-          if (alpha > 145) {
-            nextFlakes.push({
-              x: px + (Math.random() - 0.5) * 0.8,
-              y: py + (Math.random() - 0.5) * 0.8,
-              glyphIdx: gIdx,
-              facetAngle: Math.random() * Math.PI * 2,
-              phase: Math.random() * Math.PI * 2,
-              size: 0.75 + Math.random() * 1.45,
-              freq: 3.5 + Math.random() * 6.5,
-            });
-          }
-        }
-      }
-      flakes = nextFlakes;
     };
 
     const resize = () => {
@@ -331,7 +259,7 @@ export const EngravedGoldHero: React.FC<EngravedGoldHeroProps> = ({
       grainPattern = paperCtx.createPattern(grainTile, 'repeat');
 
       seedDustMotes(width, height);
-      measureGlyphsAndSeedFlakes();
+      measureGlyphs();
     };
 
     // Beam optical state machine
@@ -341,10 +269,6 @@ export const EngravedGoldHero: React.FC<EngravedGoldHeroProps> = ({
 
     let beamX = textCenterX;
     let beamY = textCenterY;
-    let prevBeamX = beamX;
-    let prevBeamY = beamY;
-    let beamVx = 0;
-    let beamVy = 0;
 
     let hoverMix = 0; // 0 = narrow resting drift, 1 = wide bright pointer follow
     let flare = 0; // 0..1 brief surge on pointer press
@@ -405,15 +329,8 @@ export const EngravedGoldHero: React.FC<EngravedGoldHeroProps> = ({
       const targetY = idleY * (1 - hoverMix) + pointerY * hoverMix;
 
       const followRate = isHovered ? 12 : 4.5;
-      prevBeamX = beamX;
-      prevBeamY = beamY;
       beamX += (targetX - beamX) * Math.min(1, dt * followRate);
       beamY += (targetY - beamY) * Math.min(1, dt * followRate);
-      beamVx = (beamX - prevBeamX) / Math.max(dt, 0.008);
-      beamVy = (beamY - prevBeamY) / Math.max(dt, 0.008);
-
-      const moveSpeed = Math.min(1.8, Math.hypot(beamVx, beamVy) / 380);
-      const moveAngle = Math.atan2(beamVy, beamVx);
 
       // Physical beam radius & brightness (compact focused torch pool)
       const narrowRadius = Math.max(64, Math.min(width * 0.1, 96));
@@ -506,15 +423,23 @@ export const EngravedGoldHero: React.FC<EngravedGoldHeroProps> = ({
       }
 
       // =========================================================================
-      // 2. PER-LETTER BLIND-EMBOSS BEVEL LIGHTING & GOLD FOIL FACE GLINT
+      // 2. BLACK LETTERS -> REVEAL CLEAN YELLOW-GOLD STRICTLY WHERE LIGHT TOUCHES
       // =========================================================================
-      const sigma = poolRadius * 0.62;
+      const sigma = poolRadius * 0.58;
       const twoSigmaSq = 2 * sigma * sigma;
       const nodes = glyphNodesRef.current;
 
+      // Unlit black letter RGB -> clean yellow-gold RGB strictly where torch light touches
+      const baseR = 18;
+      const baseG = 18;
+      const baseB = 22;
+      const litR = 252;
+      const litG = 211;
+      const litB = 42;
+
       for (let i = 0; i < nodes.length; i++) {
         const g = nodes[i];
-        if (!g || !g.baseEl || !g.foilEl) continue;
+        if (!g || !g.baseEl) continue;
 
         const dx = beamX - g.cx;
         const dy = beamY - g.cy;
@@ -522,109 +447,68 @@ export const EngravedGoldHero: React.FC<EngravedGoldHeroProps> = ({
         const dist = Math.sqrt(distSq);
         const invDist = dist > 0.5 ? 1 / dist : 0;
 
-        // Direction pointing FROM letter edge TOWARD flashlight beam
+        // Direction pointing FROM letter edge TOWARD torch center
         const ux = dx * invDist;
         const uy = dy * invDist;
 
         const rawFalloff = Math.exp(-distSq / twoSigmaSq);
-        const localLit = Math.min(1.45, rawFalloff * brightness);
-        const glint = Math.pow(Math.min(1, rawFalloff * 1.08), 2.1) * (0.85 + hoverMix * 0.35 + flare * 0.7);
+        const focusedLight = Math.pow(rawFalloff, 1.3);
+        const localLit = Math.min(1, focusedLight * (0.96 + hoverMix * 0.25 + flare * 0.45));
 
-        // Raised bevel catches warm light on the side facing the beam, shadow on the opposite side
-        const bevelReach = 1.25 + 0.45 * Math.min(1, localLit);
-        const hx = (ux * bevelReach).toFixed(2);
-        const hy = (uy * bevelReach).toFixed(2);
-        const hx2 = (ux * bevelReach * 2.2).toFixed(2);
-        const hy2 = (uy * bevelReach * 2.2).toFixed(2);
-        const sx = (-ux * 1.95).toFixed(2);
-        const sy = (-uy * 1.95).toFixed(2);
-        const sx2 = (-ux * 4.4).toFixed(2);
-        const sy2 = (-uy * 4.4).toFixed(2);
+        // Transition smoothly from black (outside torch) to clean yellow-gold (touched by torch)
+        const rCol = Math.round(baseR + (litR - baseR) * localLit);
+        const gCol = Math.round(baseG + (litG - baseG) * localLit);
+        const bCol = Math.round(baseB + (litB - baseB) * localLit);
+        g.baseEl.style.color = `rgb(${rCol}, ${gCol}, ${bCol})`;
 
-        const warmRimAlpha = Math.min(0.95, 0.9 * localLit).toFixed(3);
-        const warmBloomAlpha = Math.min(0.65, 0.45 * localLit).toFixed(3);
-        const castShadowAlpha = Math.min(0.98, 0.58 + 0.4 * localLit).toFixed(3);
+        // Directional highlight facing the torch + cast shadow away from the torch + subtle ambient legibility outside
+        const bevelDist = 0.9 + 0.45 * localLit;
+        const hx = (ux * bevelDist).toFixed(2);
+        const hy = (uy * bevelDist).toFixed(2);
+        const sx = (-ux * (1.6 + 0.9 * localLit)).toFixed(2);
+        const sy = (-uy * (1.6 + 0.9 * localLit)).toFixed(2);
+        const sx2 = (-ux * (3.8 + 1.8 * localLit)).toFixed(2);
+        const sy2 = (-uy * (3.8 + 1.8 * localLit)).toFixed(2);
 
-        // Base glyph keeps faint cool ambient legibility outside beam + dynamic directional bevels inside beam
-        g.baseEl.style.textShadow =
-          `${hx}px ${hy}px 0.85px rgba(255, 238, 184, ${warmRimAlpha}), ` +
-          `${hx2}px ${hy2}px 3.2px rgba(240, 174, 62, ${warmBloomAlpha}), ` +
-          `${sx}px ${sy}px 2.1px rgba(0, 0, 0, ${castShadowAlpha}), ` +
-          `${sx2}px ${sy2}px 7.5px rgba(0, 0, 0, ${castShadowAlpha}), ` +
-          `-0.6px -0.75px 0.7px rgba(172, 198, 232, 0.16), ` +
-          `0.85px 1.1px 1.6px rgba(0, 0, 0, 0.94)`;
+        const rimAlpha = (0.65 * localLit).toFixed(3);
+        const glowAlpha = (0.32 * localLit).toFixed(3);
+        const castAlpha = isDarkDoc
+          ? (0.55 + 0.35 * localLit).toFixed(3)
+          : (0.14 + 0.24 * localLit).toFixed(3);
 
-        // Gold foil face opacity & specular glint intensity
-        const foilOpacity = Math.min(1, 0.04 + 0.96 * Math.min(1, localLit * 1.05));
-        const foilBright = (0.78 + glint * 0.82).toFixed(2);
-        const foilGlow = (glint * 9).toFixed(1);
-        g.foilEl.style.opacity = foilOpacity.toFixed(3);
-        g.foilEl.style.filter =
-          glint > 0.04
-            ? `brightness(${foilBright}) drop-shadow(0 0 ${foilGlow}px rgba(255, 214, 118, ${(
-                glint * 0.48
-              ).toFixed(3)}))`
-            : 'brightness(0.78)';
+        g.baseEl.style.textShadow = isDarkDoc
+          ? `${hx}px ${hy}px 0.85px rgba(254, 243, 180, ${rimAlpha}), ` +
+            `0 0 ${(11 * localLit + 0.5).toFixed(1)}px rgba(250, 204, 21, ${glowAlpha}), ` +
+            `${sx}px ${sy}px 2.1px rgba(0, 0, 0, ${castAlpha}), ` +
+            `${sx2}px ${sy2}px 5.5px rgba(0, 0, 0, ${(Number(castAlpha) * 0.6).toFixed(3)}), ` +
+            `-0.55px -0.65px 0.7px rgba(164, 188, 220, 0.16)`
+          : `${hx}px ${hy}px 0.85px rgba(254, 243, 180, ${rimAlpha}), ` +
+            `0 0 ${(10 * localLit + 0.5).toFixed(1)}px rgba(234, 179, 8, ${glowAlpha}), ` +
+            `${sx}px ${sy}px 2px rgba(0, 0, 0, ${castAlpha})`;
+
+        const litBright = (1 + localLit * 0.24).toFixed(2);
+        g.baseEl.style.filter = localLit > 0.03 ? `brightness(${litBright})` : 'none';
       }
 
       // =========================================================================
-      // 3. CIRCULAR LIGHT POOL, SPARKLING FOIL FLAKES & FLOATING DUST MOTES
+      // 3. SOFT CIRCULAR TORCH BLOOM & SUBTLE FLOATING DUST MOTES
       // =========================================================================
       fxCtx.clearRect(0, 0, width, height);
 
       fxCtx.save();
       fxCtx.globalCompositeOperation = 'screen';
 
-      // Soft feathered torch hotspot bloom over letters
-      const hotR = poolRadius * 1.08;
+      // Soft feathered torch light wash across the letters
+      const hotR = poolRadius * 1.15;
       const hotGrad = fxCtx.createRadialGradient(beamX, beamY, 0, beamX, beamY, hotR);
-      hotGrad.addColorStop(0, `rgba(255, 245, 216, ${(0.14 * brightness).toFixed(3)})`);
-      hotGrad.addColorStop(0.28, `rgba(255, 214, 132, ${(0.075 * brightness).toFixed(3)})`);
-      hotGrad.addColorStop(0.62, `rgba(235, 168, 72, ${(0.024 * brightness).toFixed(3)})`);
-      hotGrad.addColorStop(1, 'rgba(255, 195, 95, 0)');
+      hotGrad.addColorStop(0, `rgba(255, 244, 204, ${(0.18 * brightness).toFixed(3)})`);
+      hotGrad.addColorStop(0.32, `rgba(250, 204, 21, ${(0.09 * brightness).toFixed(3)})`);
+      hotGrad.addColorStop(0.68, `rgba(234, 179, 8, ${(0.03 * brightness).toFixed(3)})`);
+      hotGrad.addColorStop(1, 'rgba(234, 179, 8, 0)');
       fxCtx.fillStyle = hotGrad;
       fxCtx.beginPath();
       fxCtx.arc(beamX, beamY, hotR, 0, Math.PI * 2);
       fxCtx.fill();
-
-      // Gold foil flakes sparkling strictly on the letter faces
-      // Strongest on hover & press flare, plus gentle micro-glints in resting sweep
-      const flakeEnable = Math.max(0.18, hoverMix * 1.0 + flare * 0.85);
-      for (let i = 0; i < flakes.length; i++) {
-        const f = flakes[i];
-        const fdx = f.x - beamX;
-        const fdy = f.y - beamY;
-        const fDistSq = fdx * fdx + fdy * fdy;
-        if (fDistSq > poolRadius * poolRadius * 1.1) continue;
-
-        const distNorm = Math.exp(-fDistSq / (twoSigmaSq * 0.75));
-        const motionFacet =
-          0.5 + 0.5 * Math.cos(f.facetAngle - moveAngle * (0.5 + moveSpeed) + driftTime * f.freq);
-        const sparkleWave = Math.pow(
-          Math.max(0, Math.sin(driftTime * f.freq + f.phase + moveSpeed * 2.2) * motionFacet),
-          6
-        );
-        const intensity = distNorm * flakeEnable * (0.14 + sparkleWave * 1.15 + flare * 0.75);
-        if (intensity < 0.08) continue;
-
-        const r = f.size * (0.9 + sparkleWave * 2.2 + flare * 1.3);
-        fxCtx.fillStyle = `rgba(255, 243, 196, ${Math.min(0.95, intensity).toFixed(3)})`;
-        fxCtx.beginPath();
-        fxCtx.arc(f.x, f.y, r * 0.42, 0, Math.PI * 2);
-        fxCtx.fill();
-
-        if (sparkleWave > 0.45 || flare > 0.25) {
-          const arm = r * 2.4;
-          fxCtx.strokeStyle = `rgba(255, 232, 160, ${Math.min(0.85, intensity * 0.85).toFixed(3)})`;
-          fxCtx.lineWidth = 0.75;
-          fxCtx.beginPath();
-          fxCtx.moveTo(f.x - arm, f.y);
-          fxCtx.lineTo(f.x + arm, f.y);
-          fxCtx.moveTo(f.x, f.y - arm);
-          fxCtx.lineTo(f.x, f.y + arm);
-          fxCtx.stroke();
-        }
-      }
 
       // Volumetric dust motes floating inside the warm flashlight cone (brighter & richer on hover)
       const dustActivity = 0.16 + hoverMix * 0.92 + flare * 0.65;
@@ -693,7 +577,7 @@ export const EngravedGoldHero: React.FC<EngravedGoldHeroProps> = ({
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         if (!fontsCancelled) {
-          measureGlyphsAndSeedFlakes();
+          measureGlyphs();
           if (reducedMotion) renderFrame(performance.now());
         }
       });
@@ -778,14 +662,13 @@ export const EngravedGoldHero: React.FC<EngravedGoldHeroProps> = ({
                     key={u.key}
                     className="relative inline-block"
                   >
-                    {/* Base blind-embossed bevel & cool ambient rim */}
+                    {/* Clean yellow-gold Roman capitals with subtle blind-emboss bevel */}
                     <span
                       ref={(el) => {
                         if (!glyphNodesRef.current[u.idx]) {
                           glyphNodesRef.current[u.idx] = {
                             char: u.text,
                             baseEl: el,
-                            foilEl: null,
                             cx: 0,
                             cy: 0,
                             w: 0,
@@ -796,39 +679,10 @@ export const EngravedGoldHero: React.FC<EngravedGoldHeroProps> = ({
                           glyphNodesRef.current[u.idx].baseEl = el;
                         }
                       }}
-                      className="inline-block text-zinc-800/35 dark:text-[#93accb]/25"
+                      className="inline-block text-[#121216] transition-[filter] duration-100"
                       style={{
                         textShadow:
-                          '-0.6px -0.75px 0.7px rgba(172, 198, 232, 0.16), 0.85px 1.1px 1.6px rgba(0, 0, 0, 0.94)',
-                      }}
-                    >
-                      {u.text}
-                    </span>
-
-                    {/* Brushed Gold Foil Face Layer (glints in warm beam) */}
-                    <span
-                      aria-hidden="true"
-                      ref={(el) => {
-                        if (!glyphNodesRef.current[u.idx]) {
-                          glyphNodesRef.current[u.idx] = {
-                            char: u.text,
-                            baseEl: null,
-                            foilEl: el,
-                            cx: 0,
-                            cy: 0,
-                            w: 0,
-                            h: 0,
-                          };
-                        } else {
-                          glyphNodesRef.current[u.idx].foilEl = el;
-                        }
-                      }}
-                      className="absolute inset-0 inline-block pointer-events-none bg-clip-text text-transparent"
-                      style={{
-                        opacity: 0.08,
-                        backgroundImage:
-                          'linear-gradient(135deg, #5d4008 0%, #bf9028 20%, #fff0a8 43%, #9e6f18 62%, #f4cf63 82%, #4c3305 100%)',
-                        WebkitBackgroundClip: 'text',
+                          '-0.55px -0.65px 0.7px rgba(164, 188, 220, 0.16), 0.8px 1.2px 2px rgba(0, 0, 0, 0.85)',
                       }}
                     >
                       {u.text}
