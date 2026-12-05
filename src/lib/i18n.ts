@@ -420,11 +420,18 @@ export interface Translations {
   rejectTitle: string;
   selectWinnerBtn: string;
 
-  // Brokers
+  // Brokers & Prop Firms
   brokersTitle: string;
   brokersSubtitle: string;
   verifiedBrokerBadge: string;
+  brokersFilterAll: string;
+  brokersFilterBrokers: string;
+  brokersFilterPropFirms: string;
+  brokersSectionTitle: string;
+  propFirmsSectionTitle: string;
   openLiveAccount: string;
+  openPropFirmPortal: string;
+  propFirmVerifyDirectNote: string;
   hfmTagline: string;
   hfmBadge: string;
   hfmDescription: string;
@@ -433,6 +440,7 @@ export interface Translations {
   tmgmBadge: string;
   tmgmDescription: string;
   tmgmFeatures: string[];
+  cmmTagline: string;
   affiliateDisclosure: string;
   riskWarning: string;
 
@@ -1203,10 +1211,17 @@ export const translations: Record<Language, Translations> = {
     rejectTitle: 'Reject',
     selectWinnerBtn: 'Select Winner',
 
-    brokersTitle: 'Verified Brokerage Links',
-    brokersSubtitle: 'Direct official portal links for supported global multi-asset brokers. Confirm regulatory entities, fees, and local availability directly on each broker portal.',
-    verifiedBrokerBadge: 'Official Broker Portals',
+    brokersTitle: 'Brokers & Prop Firms',
+    brokersSubtitle: 'Direct official portal links for supported global multi-asset brokers and prop firms. Confirm regulatory entities, challenge rules, fees, and regional availability directly on each official portal.',
+    verifiedBrokerBadge: 'Official Partner Portals',
+    brokersFilterAll: 'All',
+    brokersFilterBrokers: 'Brokers',
+    brokersFilterPropFirms: 'Prop Firms',
+    brokersSectionTitle: 'Brokers',
+    propFirmsSectionTitle: 'Prop Firms',
     openLiveAccount: 'Visit Official Registration',
+    openPropFirmPortal: 'Visit Prop Firm Portal',
+    propFirmVerifyDirectNote: 'Review evaluation rules, drawdown limits, payout terms, and regional eligibility directly on the official prop firm website.',
     hfmTagline: 'Multi-Asset CFD & FX Broker',
     hfmBadge: 'Partner',
     hfmDescription: 'Global multi-asset brokerage portal.',
@@ -1219,7 +1234,8 @@ export const translations: Record<Language, Translations> = {
     tmgmFeatures: [
       'MetaTrader 4 & MetaTrader 5',
     ],
-    affiliateDisclosure: 'AFFILIATE DISCLOSURE: YOUNEEL TRADING provides official partner registration links for HFM and TMGM. Opening an account through these links supports platform research at no extra fee.',
+    cmmTagline: 'Funded Trading & Prop Firm Challenges',
+    affiliateDisclosure: 'AFFILIATE DISCLOSURE: YOUNEEL TRADING provides official partner registration links for HFM, TMGM, and Capital Mint Markets. Registering through these links supports platform research at no extra fee.',
     riskWarning: 'RISK WARNING: CFDs and leveraged financial instruments carry a high level of risk to your capital and may not be suitable for all investors. Never trade with money you cannot afford to lose.',
 
     contactTitle: 'Official Social Channels',
@@ -1981,10 +1997,17 @@ export const translations: Record<Language, Translations> = {
     rejectTitle: 'رفض',
     selectWinnerBtn: 'تعيين كفائز',
 
-    brokersTitle: 'روابط شركات الوساطة المعتمدة',
-    brokersSubtitle: 'روابط رسمية وموثقة لشركات الوساطة المدعومة. يرجى التحقق من الكيان التنظيمي والرسوم ومدى التوافر الإقليمي مباشرة عبر الموقع الرسمي للوسيط.',
-    verifiedBrokerBadge: 'بوابات وسطاء رسمية',
+    brokersTitle: 'شركات الوساطة والتمويل (Prop Firms)',
+    brokersSubtitle: 'روابط رسمية وموثقة لشركات الوساطة وشركات التمويل المدعومة. يرجى التحقق من الكيان التنظيمي وقواعد التحديات والرسوم ومدى التوافر الإقليمي مباشرة عبر الموقع الرسمي لكل شركة.',
+    verifiedBrokerBadge: 'بوابات الشركاء الرسمية',
+    brokersFilterAll: 'الكل',
+    brokersFilterBrokers: 'شركات الوساطة',
+    brokersFilterPropFirms: 'شركات التمويل (Prop Firms)',
+    brokersSectionTitle: 'شركات الوساطة',
+    propFirmsSectionTitle: 'شركات التمويل (Prop Firms)',
     openLiveAccount: 'الانتقال إلى التسجيل الرسمي',
+    openPropFirmPortal: 'زيارة بوابة شركة التمويل',
+    propFirmVerifyDirectNote: 'يرجى مراجعة شروط التقييم وحدود التراجع ونظام سحب الأرباح والتوافر الإقليمي مباشرة عبر الموقع الرسمي لشركة التمويل.',
     hfmTagline: 'وسيط عالمي متعدد الأصول والعقود مقابل الفروقات',
     hfmBadge: 'شريك',
     hfmDescription: 'بوابة وساطة مالية عالمية متعددة الأصول.',
@@ -1997,7 +2020,8 @@ export const translations: Record<Language, Translations> = {
     tmgmFeatures: [
       'منصتا MetaTrader 4 و MetaTrader 5',
     ],
-    affiliateDisclosure: 'إفصاح الشراكة: توفر YOUNEEL TRADING روابط تسجيل رسمية مع شركتي HFM و TMGM. يدعم التسجيل عبر هذه الروابط استمرار أبحاث المنصة دون أي تكلفة إضافية عليك.',
+    cmmTagline: 'تحديات التداول والحسابات المموّلة (Prop Firm)',
+    affiliateDisclosure: 'إفصاح الشراكة: توفر YOUNEEL TRADING روابط تسجيل رسمية مع شركات HFM و TMGM و Capital Mint Markets. يدعم التسجيل عبر هذه الروابط استمرار أبحاث المنصة دون أي تكلفة إضافية عليك.',
     riskWarning: 'تحذير المخاطر: تنطوي عقود الفروقات والتداول بالرافعة المالية على درجة عالية من المخاطرة برأس المال وقد لا تكون مناسبة لجميع المستثمرين. لا تتداول بأموال لا يمكنك تحمل خسارتها.',
 
     contactTitle: 'القنوات الرسمية للتواصل',
