@@ -3,8 +3,9 @@
 
 @layer base {
   :root {
-    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", sans-serif;
-    --font-arabic: "IBM Plex Sans Arabic", "Cairo", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", "Helvetica Neue", sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-arabic: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   html[lang="ar"] {
@@ -18,10 +19,12 @@
   html {
     overflow-x: clip;
     cursor: default;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    @apply antialiased bg-[#f5f5f7] dark:bg-[#0c0c0e] text-zinc-900 dark:text-zinc-100 min-h-screen selection:bg-emerald-500/20 selection:text-emerald-500;
+    @apply antialiased bg-[#fbfbfd] dark:bg-[#000000] text-[#1d1d1f] dark:text-[#f5f5f7] min-h-screen selection:bg-[#0071e3]/20 selection:text-[#0071e3];
     overflow-x: clip;
     cursor: default;
   }
@@ -66,7 +69,7 @@
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: scale(0.98);
+    transform: scale(0.985);
   }
   to {
     opacity: 1;
@@ -77,7 +80,7 @@
 @keyframes navPop {
   from {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-4px);
   }
   to {
     opacity: 1;
@@ -86,32 +89,16 @@
 }
 
 .animate-fadeIn {
-  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-navPop {
-  animation: navPop 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes spotlightGlow {
-  0%, 100% {
-    border-color: rgba(16, 185, 129, 0.24);
-    box-shadow: 0 2px 16px -4px rgba(16, 185, 129, 0.06);
-  }
-  50% {
-    border-color: rgba(16, 185, 129, 0.52);
-    box-shadow: 0 6px 24px -4px rgba(16, 185, 129, 0.15);
-  }
-}
-
-.animate-spotlight-glow {
-  animation: spotlightGlow 4s ease-in-out infinite;
+  animation: navPop 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-fadeIn,
-  .animate-navPop,
-  .animate-spotlight-glow {
+  .animate-navPop {
     animation: none !important;
   }
 }

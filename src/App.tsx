@@ -215,7 +215,7 @@ export default function App() {
   return (
     <TimezoneProvider>
     <AuthProvider>
-      <div className="min-h-screen flex flex-col bg-[#f5f5f7] dark:bg-[#0c0c0e] text-zinc-900 dark:text-zinc-100 transition-colors duration-200">
+      <div className="min-h-screen flex flex-col bg-[#fbfbfd] dark:bg-[#000000] text-[#1d1d1f] dark:text-[#f5f5f7] transition-colors duration-200">
         <Navbar
           currentTab={isOwnerRoute ? 'owner' : currentTab}
           setCurrentTab={handleTabChange}

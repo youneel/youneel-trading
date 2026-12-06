@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { ShieldCheck, ExternalLink, AlertTriangle, Building2, Award } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { ExternalLink, AlertTriangle } from 'lucide-react';
 import { Language, translations } from '../lib/i18n';
+import { AppleInteractiveCard, AppleScrollReveal } from '../components/AppleMotion';
 
 interface BrokersPageProps {
   lang: Language;
@@ -22,6 +24,7 @@ interface PartnerPortal {
 export const BrokersPage: React.FC<BrokersPageProps> = ({ lang }) => {
   const t = translations[lang];
   const [filter, setFilter] = useState<CategoryFilter>('all');
+  const reducedMotion = Boolean(useReducedMotion());
 
   const brokers: PartnerPortal[] = [
     {
@@ -53,54 +56,58 @@ export const BrokersPage: React.FC<BrokersPageProps> = ({ lang }) => {
       tagline: t.cmmTagline,
       link: 'https://capitalmintmarkets.com/?ref=YOUNEEL',
       logoSrc: '/assets/aistudio/image_afda4b8a.png',
-      logoBgClass: 'bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/10',
+      logoBgClass: 'bg-white dark:bg-[#1c1c1e] border border-black/[0.08] dark:border-white/[0.1]',
       logoImgClass: 'w-full h-full object-contain p-1.5',
       category: 'propfirm',
     },
   ];
 
-  const renderCard = (partner: PartnerPortal) => {
+  const renderCard = (partner: PartnerPortal, idx: number) => {
     const isProp = partner.category === 'propfirm';
     return (
-      <div
-        key={partner.id}
-        className="flex flex-col justify-between rounded-3xl bg-white dark:bg-[#121214] border border-black/10 dark:border-white/10 shadow-sm p-6 sm:p-8 space-y-6 hover:shadow-md hover:border-black/20 dark:hover:border-white/20 transition-all duration-300"
-      >
-        <div className="space-y-4">
-          <div className="flex items-center gap-3.5">
-            <div
-              className={`w-12 h-12 rounded-2xl ${partner.logoBgClass} overflow-hidden flex items-center justify-center shadow-sm shrink-0`}
-            >
-              <img
-                src={partner.logoSrc}
-                alt={partner.name}
-                className={partner.logoImgClass}
-                loading="lazy"
-              />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-lg font-bold text-zinc-950 dark:text-white leading-tight truncate" dir="ltr">
-                {partner.name}
-              </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{partner.tagline}</p>
-            </div>
-          </div>
-
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-            {isProp ? t.propFirmVerifyDirectNote : t.brokerVerifyDirectNote}
-          </p>
-        </div>
-
-        <a
-          href={partner.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full py-3.5 px-4 rounded-2xl bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2"
+      <AppleScrollReveal key={partner.id} delay={idx * 0.06} yOffset={16}>
+        <AppleInteractiveCard
+          tiltStrength={2.8}
+          className="rounded-3xl bg-white dark:bg-[#161618] border border-black/[0.08] dark:border-white/[0.08] hover:border-black/20 dark:hover:border-white/25 p-6 sm:p-8 transition-colors"
         >
-          <span>{isProp ? t.openPropFirmPortal : t.openLiveAccount}</span>
-          <ExternalLink className="w-4 h-4 rtl:rotate-180" />
-        </a>
-      </div>
+          <div className="flex flex-col justify-between space-y-6 h-full">
+            <div className="space-y-4">
+              <div className="flex items-center gap-4">
+                <div
+                  className={`w-12 h-12 rounded-2xl ${partner.logoBgClass} overflow-hidden flex items-center justify-center shadow-xs shrink-0`}
+                >
+                  <img
+                    src={partner.logoSrc}
+                    alt={partner.name}
+                    className={partner.logoImgClass}
+                    loading="lazy"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-lg font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] leading-tight truncate" dir="ltr">
+                    {partner.name}
+                  </h3>
+                  <p className="text-xs text-[#6e6e73] dark:text-[#a1a1a6] mt-0.5">{partner.tagline}</p>
+                </div>
+              </div>
+
+              <p className="text-xs text-[#6e6e73] dark:text-[#86868b] leading-relaxed">
+                {isProp ? t.propFirmVerifyDirectNote : t.brokerVerifyDirectNote}
+              </p>
+            </div>
+
+            <a
+              href={partner.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-3 px-5 rounded-full bg-[#1d1d1f] text-white hover:bg-[#333336] dark:bg-[#f5f5f7] dark:text-[#1d1d1f] dark:hover:bg-white font-medium text-sm transition-colors flex items-center justify-center gap-2"
+            >
+              <span>{isProp ? t.openPropFirmPortal : t.openLiveAccount}</span>
+              <ExternalLink className="w-3.5 h-3.5 rtl:rotate-180" />
+            </a>
+          </div>
+        </AppleInteractiveCard>
+      </AppleScrollReveal>
     );
   };
 
@@ -110,43 +117,53 @@ export const BrokersPage: React.FC<BrokersPageProps> = ({ lang }) => {
   const dirAttr = lang === 'ar' ? 'rtl' : 'ltr';
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto px-4 sm:px-6 py-8">
-      <div className="border-b border-black/5 dark:border-white/10 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div className="space-y-10 max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+      <div className="border-b border-black/[0.08] dark:border-white/[0.08] pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="text-center sm:text-start space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>{t.verifiedBrokerBadge}</span>
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">
+          <p className="text-xs font-medium text-[#6e6e73] dark:text-[#86868b]">
+            {t.verifiedBrokerBadge}
+          </p>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#1d1d1f] dark:text-[#f5f5f7]">
             {t.brokersTitle}
           </h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-2xl">
+          <p className="text-sm sm:text-base text-[#6e6e73] dark:text-[#a1a1a6] max-w-2xl">
             {t.brokersSubtitle}
           </p>
         </div>
 
-        {/* Interactive Category Filter */}
-        <div className="flex items-center justify-center gap-1 p-1 rounded-xl bg-zinc-200/70 dark:bg-zinc-900 border border-black/5 dark:border-white/10 self-center sm:self-end shrink-0">
+        {/* Apple Sliding Segmented Control */}
+        <div className="flex items-center justify-center gap-1 p-1 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] self-center sm:self-end shrink-0">
           {(
             [
               { id: 'all', label: t.brokersFilterAll },
               { id: 'propfirms', label: t.brokersFilterPropFirms },
               { id: 'brokers', label: t.brokersFilterBrokers },
             ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setFilter(item.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-                filter === item.id
-                  ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+          ).map((item) => {
+            const active = filter === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setFilter(item.id)}
+                className={`relative px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                  active
+                    ? 'text-[#1d1d1f] dark:text-white'
+                    : 'text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId={reducedMotion ? undefined : 'brokers-filter-pill'}
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-lg bg-white dark:bg-[#2c2c2e] shadow-xs"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -154,23 +171,21 @@ export const BrokersPage: React.FC<BrokersPageProps> = ({ lang }) => {
         <div dir="ltr" className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
           {/* Left Column: Prop Firms */}
           <section dir={dirAttr} className="space-y-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              <Award className="w-4 h-4 text-emerald-500" />
-              <h2>{t.propFirmsSectionTitle}</h2>
-            </div>
-            <div className="grid grid-cols-1 gap-6">
-              {propFirms.map(renderCard)}
+            <h2 className="text-sm font-semibold text-[#6e6e73] dark:text-[#86868b]">
+              {t.propFirmsSectionTitle}
+            </h2>
+            <div className="grid grid-cols-1 gap-5">
+              {propFirms.map((p, i) => renderCard(p, i))}
             </div>
           </section>
 
           {/* Right Column: Brokers (TMGM first, then HFM) */}
           <section dir={dirAttr} className="space-y-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              <Building2 className="w-4 h-4 text-sky-500" />
-              <h2>{t.brokersSectionTitle}</h2>
-            </div>
-            <div className="grid grid-cols-1 gap-6">
-              {brokers.map(renderCard)}
+            <h2 className="text-sm font-semibold text-[#6e6e73] dark:text-[#86868b]">
+              {t.brokersSectionTitle}
+            </h2>
+            <div className="grid grid-cols-1 gap-5">
+              {brokers.map((p, i) => renderCard(p, i))}
             </div>
           </section>
         </div>
@@ -178,24 +193,22 @@ export const BrokersPage: React.FC<BrokersPageProps> = ({ lang }) => {
         <>
           {showPropFirms && (
             <section className="space-y-4">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                <Award className="w-4 h-4 text-emerald-500" />
-                <h2>{t.propFirmsSectionTitle}</h2>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {propFirms.map(renderCard)}
+              <h2 className="text-sm font-semibold text-[#6e6e73] dark:text-[#86868b]">
+                {t.propFirmsSectionTitle}
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {propFirms.map((p, i) => renderCard(p, i))}
               </div>
             </section>
           )}
 
           {showBrokers && (
             <section className="space-y-4">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                <Building2 className="w-4 h-4 text-sky-500" />
-                <h2>{t.brokersSectionTitle}</h2>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {brokers.map(renderCard)}
+              <h2 className="text-sm font-semibold text-[#6e6e73] dark:text-[#86868b]">
+                {t.brokersSectionTitle}
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {brokers.map((p, i) => renderCard(p, i))}
               </div>
             </section>
           )}
@@ -203,16 +216,16 @@ export const BrokersPage: React.FC<BrokersPageProps> = ({ lang }) => {
       )}
 
       {/* Disclosures & Risk Warning */}
-      <div className="space-y-3 pt-2">
-        <div className="p-4 rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-black/5 dark:border-white/10 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+      <AppleScrollReveal className="space-y-3 pt-2" yOffset={12}>
+        <div className="p-4 rounded-2xl bg-[#f5f5f7] dark:bg-[#161618] border border-black/[0.06] dark:border-white/[0.08] text-xs text-[#6e6e73] dark:text-[#86868b] leading-relaxed">
           {t.affiliateDisclosure}
         </div>
 
-        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-400 leading-relaxed flex items-start gap-2.5">
+        <div className="p-4 rounded-2xl bg-[#f5f5f7] dark:bg-[#161618] border border-black/[0.06] dark:border-white/[0.08] text-xs text-[#6e6e73] dark:text-[#86868b] leading-relaxed flex items-start gap-2.5">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-500" />
           <span>{t.riskWarning}</span>
         </div>
-      </div>
+      </AppleScrollReveal>
     </div>
   );
 };

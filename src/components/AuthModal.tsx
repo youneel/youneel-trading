@@ -70,29 +70,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, lang, onO
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-md bg-white dark:bg-[#18181b] rounded-3xl p-6 sm:p-8 shadow-2xl border border-black/10 dark:border-white/10 text-zinc-900 dark:text-zinc-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-md animate-fadeIn">
+      <div className="relative w-full max-w-md bg-white dark:bg-[#1c1c1e] rounded-3xl p-6 sm:p-8 shadow-2xl border border-black/[0.08] dark:border-white/[0.1] text-[#1d1d1f] dark:text-[#f5f5f7]">
         <button
           onClick={onClose}
           type="button"
           aria-label={t.closeBtn}
-          className="absolute top-5 end-5 p-2 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+          className="absolute top-5 end-5 p-2 rounded-full text-[#86868b] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
 
-        <div className="text-center mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center mx-auto mb-3 font-extrabold text-xl shadow-md">
-            {mode === 'forgot' ? <KeyRound className="w-5 h-5" /> : 'Y'}
-          </div>
-          <h2 className="text-2xl font-bold tracking-tight">
+        <div className="text-center mb-6 space-y-1.5">
+          {mode === 'forgot' && (
+            <div className="w-10 h-10 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-[#f5f5f7] flex items-center justify-center mx-auto mb-2">
+              <KeyRound className="w-4 h-4" />
+            </div>
+          )}
+          <h2 className="text-2xl font-semibold tracking-[-0.02em]">
             {mode === 'signup'
               ? t.createAccountTitle
               : mode === 'forgot'
               ? t.forgotPasswordTitle
               : t.signIn}
           </h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 max-w-xs mx-auto leading-relaxed">
+          <p className="text-xs text-[#6e6e73] dark:text-[#a1a1a6] max-w-xs mx-auto leading-relaxed">
             {mode === 'forgot' ? t.forgotPasswordDesc : t.journalSubtitle}
           </p>
         </div>
@@ -112,11 +114,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, lang, onO
         {/* Email & Password Form */}
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
-            <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+            <label className="block text-xs font-medium text-[#6e6e73] dark:text-[#a1a1a6] mb-1">
               {t.emailAddressLabel}
             </label>
             <div className="relative">
-              <Mail className="absolute start-3.5 top-3 w-4 h-4 text-zinc-400" />
+              <Mail className="absolute start-3.5 top-3 w-4 h-4 text-[#86868b]" />
               <input
                 type="email"
                 required
@@ -124,7 +126,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, lang, onO
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t.emailPlaceholder}
-                className="w-full ps-10 pe-4 py-2.5 rounded-xl border border-black/10 dark:border-white/15 bg-zinc-50 dark:bg-zinc-900/50 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-white transition-all"
+                className="w-full ps-10 pe-4 py-2.5 rounded-xl border border-black/[0.1] dark:border-white/[0.14] bg-[#f5f5f7] dark:bg-black/30 text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3] transition-all"
               />
             </div>
           </div>
@@ -132,21 +134,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, lang, onO
           {mode !== 'forgot' && (
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                <label className="block text-xs font-medium text-[#6e6e73] dark:text-[#a1a1a6]">
                   {t.passwordLabel}
                 </label>
                 {mode === 'signin' && (
                   <button
                     type="button"
                     onClick={() => switchMode('forgot')}
-                    className="text-[11px] font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors"
+                    className="text-[11px] font-medium text-[#0066cc] dark:text-[#2997ff] hover:underline transition-colors"
                   >
                     {t.forgotPasswordLink}
                   </button>
                 )}
               </div>
               <div className="relative">
-                <Lock className="absolute start-3.5 top-3 w-4 h-4 text-zinc-400" />
+                <Lock className="absolute start-3.5 top-3 w-4 h-4 text-[#86868b]" />
                 <input
                   type="password"
                   required
@@ -155,7 +157,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, lang, onO
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={t.passwordPlaceholder}
-                  className="w-full ps-10 pe-4 py-2.5 rounded-xl border border-black/10 dark:border-white/15 bg-zinc-50 dark:bg-zinc-900/50 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-white transition-all"
+                  className="w-full ps-10 pe-4 py-2.5 rounded-xl border border-black/[0.1] dark:border-white/[0.14] bg-[#f5f5f7] dark:bg-black/30 text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3] transition-all"
                 />
               </div>
             </div>
@@ -164,7 +166,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, lang, onO
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 py-3 px-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-100 dark:text-zinc-950 font-semibold text-sm transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full mt-2 py-3 px-5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white font-medium text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
           >
             <span>
               {loading

@@ -1,12 +1,10 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   TrendingUp,
   Compass,
   BookOpen,
   Newspaper,
-  Gift,
-  ShieldCheck,
-  Instagram,
   Moon,
   Sun,
   Globe,
@@ -44,6 +42,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenAuthModal,
 }) => {
   const t = translations[lang];
+  const reducedMotion = Boolean(useReducedMotion());
   const { user, isAdmin, isOwnerAccount, signOut, deleteAccountAndData } = useAuth();
   const { timezonePref, setTimezonePref, timezoneOffsetLabel } = useTimezone();
 
@@ -56,14 +55,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const navLinks = useMemo(
     () => [
-      { id: 'home', label: t.navHome, icon: TrendingUp },
-      { id: 'markets', label: t.navMarkets, icon: TrendingUp },
-      { id: 'analysis', label: t.navAnalysis, icon: Compass },
-      { id: 'journal', label: t.navJournal, icon: BookOpen },
-      { id: 'news', label: t.navNews, icon: Newspaper },
-      { id: 'giveaways', label: t.navGiveaways, icon: Gift },
-      { id: 'brokers', label: t.navBrokers, icon: ShieldCheck },
-      { id: 'contact', label: t.navContact, icon: Instagram },
+      { id: 'home', label: t.navHome },
+      { id: 'markets', label: t.navMarkets },
+      { id: 'analysis', label: t.navAnalysis },
+      { id: 'journal', label: t.navJournal },
+      { id: 'news', label: t.navNews },
+      { id: 'giveaways', label: t.navGiveaways },
+      { id: 'brokers', label: t.navBrokers },
+      { id: 'contact', label: t.navContact },
     ],
     [t]
   );
@@ -72,7 +71,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const tzMenuRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
-  // Close menus on outside click or Escape key
   useEffect(() => {
     const handlePointerDown = (e: PointerEvent) => {
       const target = e.target as Node;
@@ -130,59 +128,53 @@ export const Navbar: React.FC<NavbarProps> = ({
     <>
       <header
         ref={headerRef}
-        className="sticky top-0 z-50 w-full backdrop-blur-xl bg-white/85 dark:bg-[#0c0c0e]/85 border-b border-black/5 dark:border-white/10 transition-colors"
+        className="sticky top-0 z-50 w-full backdrop-blur-xl bg-[#fbfbfd]/85 dark:bg-[#161617]/85 border-b border-black/[0.08] dark:border-white/[0.08] transition-colors"
       >
-        <div className="w-full max-w-[1680px] mx-auto px-3 sm:px-5 lg:px-6 h-16 flex items-center justify-between gap-2 lg:gap-3 min-w-0">
-          {/* Brand (Start) */}
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-12 sm:h-14 flex items-center justify-between gap-6 min-w-0">
+          {/* Clean Single-Line Apple Brand Wordmark */}
           <button
             type="button"
             onClick={() => handleSelectNav('home')}
-            className="flex items-center gap-2 group select-none text-start shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70"
+            className="text-[15px] font-semibold tracking-[-0.02em] text-[#1d1d1f] dark:text-[#f5f5f7] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] rounded-md"
+            dir="ltr"
           >
-            <div className="w-8 h-8 rounded-xl bg-zinc-900 dark:bg-white flex items-center justify-center shadow-xs shrink-0">
-              <span className="text-white dark:text-black font-extrabold text-base tracking-tighter">
-                Y
-              </span>
-            </div>
-            <div className="whitespace-nowrap flex items-baseline" dir="ltr">
-              <span className="font-bold text-sm xl:text-base tracking-tight text-zinc-900 dark:text-zinc-100">
-                YOUNEEL
-              </span>
-              <span className="text-[10px] xl:text-xs font-semibold tracking-wider text-emerald-600 dark:text-emerald-400 ms-1 uppercase">
-                TRADING
-              </span>
-            </div>
+            Youneel Trading
           </button>
 
-          {/* Full Header Navigation — ALL items directly visible without "More" */}
+          {/* Clean Text-Only Apple Navigation */}
           <nav
             aria-label={t.navMenuLabel}
-            className="hidden lg:flex flex-1 min-w-0 items-center justify-center gap-0.5 xl:gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="hidden lg:flex flex-1 min-w-0 items-center justify-center gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {navLinks.map((link) => {
-              const Icon = link.icon;
               const isActive = currentTab === link.id;
               return (
                 <button
                   key={link.id}
                   type="button"
                   onClick={() => handleSelectNav(link.id)}
-                  className={`px-2 xl:px-2.5 py-1.5 rounded-lg text-[12px] xl:text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 flex items-center gap-1 xl:gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 ${
+                  className={`relative py-3.5 text-[12.5px] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] rounded-sm ${
                     isActive
-                      ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 shadow-xs'
-                      : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-black/5 dark:hover:bg-white/5'
+                      ? 'text-[#1d1d1f] dark:text-[#f5f5f7]'
+                      : 'text-[#6e6e73] hover:text-[#1d1d1f] dark:text-[#a1a1a6] dark:hover:text-[#f5f5f7]'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5 opacity-80 shrink-0" />
                   <span>{link.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId={reducedMotion ? undefined : 'apple-nav-underline'}
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#1d1d1f] dark:bg-[#f5f5f7]"
+                    />
+                  )}
                 </button>
               );
             })}
           </nav>
 
-          {/* Compact Icon Utilities & Account Controls (End) */}
-          <div className="flex items-center gap-1 shrink-0">
-            {/* Clock Icon-Only Timezone Picker */}
+          {/* Minimalist Right Controls */}
+          <div className="flex items-center gap-1.5 shrink-0">
             <div ref={tzMenuRef} className="relative shrink-0">
               <button
                 type="button"
@@ -194,10 +186,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-haspopup="menu"
                 aria-label={t.selectTimezoneAria}
                 title={`${t.timezoneLabel}: ${timezoneOffsetLabel}`}
-                className={`p-2 rounded-lg transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 ${
+                className={`p-2 rounded-full transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
                   tzDropdownOpen
-                    ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950'
-                    : 'text-zinc-600 dark:text-zinc-300 hover:bg-black/5 dark:hover:bg-white/10'
+                    ? 'bg-black/[0.08] dark:bg-white/[0.14] text-[#1d1d1f] dark:text-white'
+                    : 'text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.08]'
                 }`}
               >
                 <Clock className="w-4 h-4 shrink-0" />
@@ -207,13 +199,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <div
                   role="menu"
                   aria-label={t.selectTimezoneAria}
-                  className="animate-navPop absolute end-0 mt-2 w-64 rounded-xl bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 shadow-xl py-1.5 z-50"
+                  className="animate-navPop absolute end-0 mt-2 w-64 rounded-2xl bg-white dark:bg-[#1c1c1e] border border-black/[0.08] dark:border-white/[0.1] shadow-xl py-1.5 z-50"
                 >
-                  <div className="px-3.5 py-2 border-b border-black/5 dark:border-white/10 flex items-center justify-between text-[11px]">
-                    <span className="font-semibold text-zinc-500 dark:text-zinc-400">
+                  <div className="px-3.5 py-2 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between text-[11px]">
+                    <span className="font-medium text-[#6e6e73] dark:text-[#86868b]">
                       {t.timezoneLabel}
                     </span>
-                    <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400" dir="ltr">
+                    <span className="font-mono font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]" dir="ltr">
                       {timezoneOffsetLabel}
                     </span>
                   </div>
@@ -231,17 +223,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                           }}
                           className={`w-full text-start px-3.5 py-2 text-xs flex items-center justify-between gap-2 transition-colors ${
                             active
-                              ? 'bg-zinc-900/5 dark:bg-white/10 font-semibold text-zinc-950 dark:text-white'
-                              : 'text-zinc-700 dark:text-zinc-300 hover:bg-black/5 dark:hover:bg-white/5'
+                              ? 'bg-black/[0.05] dark:bg-white/[0.08] font-semibold text-[#1d1d1f] dark:text-white'
+                              : 'text-[#424245] dark:text-[#d1d1d6] hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'
                           }`}
                         >
                           <span className="truncate">
-                            <span className="font-mono text-[10px] text-zinc-400 me-1.5" dir="ltr">
+                            <span className="font-mono text-[10px] text-[#86868b] me-1.5" dir="ltr">
                               {tz.shortCode}
                             </span>
                             {lang === 'ar' ? tz.arLabel : tz.enLabel}
                           </span>
-                          {active && <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
+                          {active && <Check className="w-3.5 h-3.5 text-[#0071e3] shrink-0" />}
                         </button>
                       );
                     })}
@@ -255,9 +247,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={toggleLanguage}
               title={t.langToggle}
               aria-label={t.langToggle}
-              className="p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex items-center gap-1 text-xs font-semibold shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70"
+              className="px-2.5 py-1.5 rounded-full text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.08] transition-colors flex items-center gap-1 text-[11px] font-medium shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
             >
-              <Globe className="w-4 h-4 opacity-75 shrink-0" />
+              <Globe className="w-3.5 h-3.5 shrink-0" />
               <span className="uppercase">{lang === 'ar' ? 'EN' : 'AR'}</span>
             </button>
 
@@ -266,12 +258,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={toggleTheme}
               title={t.themeToggle}
               aria-label={t.themeToggle}
-              className="p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70"
+              className="p-2 rounded-full text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.08] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
-            {/* Account Icon-Only Button */}
             {user ? (
               <div ref={userMenuRef} className="relative shrink-0">
                 <button
@@ -284,27 +275,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                   aria-haspopup="menu"
                   aria-label={user.email || t.signedInLabel}
                   title={user.email || t.signedInLabel}
-                  className={`p-1.5 rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 ${
+                  className={`w-7 h-7 rounded-full border flex items-center justify-center text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
                     userDropdownOpen
-                      ? 'border-emerald-500/50 bg-emerald-500/10'
-                      : 'border-black/10 dark:border-white/15 hover:bg-black/5 dark:hover:bg-white/5'
+                      ? 'border-[#0071e3] bg-[#0071e3]/10 text-[#0071e3]'
+                      : 'border-black/[0.12] dark:border-white/[0.16] text-[#1d1d1f] dark:text-[#f5f5f7] hover:bg-black/[0.04] dark:hover:bg-white/[0.08]'
                   }`}
                 >
-                  <div className="w-5 h-5 rounded-md bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold text-[11px] shrink-0">
-                    {user.email ? user.email.charAt(0).toUpperCase() : <User className="w-3.5 h-3.5" />}
-                  </div>
+                  {user.email ? user.email.charAt(0).toUpperCase() : <User className="w-3.5 h-3.5" />}
                 </button>
 
                 {userDropdownOpen && (
                   <div
                     role="menu"
-                    className="animate-navPop absolute end-0 mt-2 w-60 rounded-xl bg-white dark:bg-[#18181b] border border-black/10 dark:border-white/10 shadow-xl py-2 z-50"
+                    className="animate-navPop absolute end-0 mt-2 w-60 rounded-2xl bg-white dark:bg-[#1c1c1e] border border-black/[0.08] dark:border-white/[0.1] shadow-xl py-2 z-50"
                   >
-                    <div className="px-4 py-2 border-b border-black/5 dark:border-white/10">
-                      <p className="text-[11px] text-zinc-400 font-medium">
+                    <div className="px-4 py-2 border-b border-black/[0.06] dark:border-white/[0.08]">
+                      <p className="text-[11px] text-[#86868b] font-medium">
                         {t.signedInLabel} {isAdmin ? `(${t.adminBadge})` : ''}
                       </p>
-                      <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate" dir="ltr">
+                      <p className="text-xs font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] truncate" dir="ltr">
                         {user.email}
                       </p>
                     </div>
@@ -312,9 +301,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <button
                       type="button"
                       onClick={() => handleSelectNav('journal')}
-                      className="w-full text-start px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2"
+                      className="w-full text-start px-4 py-2 text-xs font-medium text-[#1d1d1f] dark:text-[#e5e5ea] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] flex items-center gap-2"
                     >
-                      <BookOpen className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                      <BookOpen className="w-3.5 h-3.5 text-[#86868b] shrink-0" />
                       <span>{t.navJournal}</span>
                     </button>
 
@@ -322,7 +311,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <button
                         type="button"
                         onClick={() => handleSelectNav('owner')}
-                        className="w-full text-start px-4 py-2 text-xs font-semibold text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 flex items-center gap-2"
+                        className="w-full text-start px-4 py-2 text-xs font-semibold text-[#0071e3] dark:text-[#2997ff] hover:bg-[#0071e3]/10 flex items-center gap-2"
                       >
                         <KeyRound className="w-3.5 h-3.5 shrink-0" />
                         <span>{t.ownerStudioLabel}</span>
@@ -335,13 +324,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                         signOut();
                         setUserDropdownOpen(false);
                       }}
-                      className="w-full text-start px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2"
+                      className="w-full text-start px-4 py-2 text-xs font-medium text-[#1d1d1f] dark:text-[#e5e5ea] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] flex items-center gap-2"
                     >
-                      <LogOut className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                      <LogOut className="w-3.5 h-3.5 text-[#86868b] shrink-0" />
                       <span>{t.signOut}</span>
                     </button>
 
-                    <div className="border-t border-black/5 dark:border-white/10 mt-1 pt-1">
+                    <div className="border-t border-black/[0.06] dark:border-white/[0.08] mt-1 pt-1">
                       <button
                         type="button"
                         onClick={() => {
@@ -362,11 +351,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenAuthModal}
-                aria-label={t.signIn}
-                title={t.signIn}
-                className="p-2 rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70"
+                className="px-3.5 py-1.5 rounded-full bg-[#1d1d1f] text-white hover:bg-[#333336] dark:bg-[#f5f5f7] dark:text-[#1d1d1f] dark:hover:bg-white text-[12px] font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
-                <User className="w-4 h-4 shrink-0" />
+                {t.signIn}
               </button>
             )}
 
@@ -375,32 +362,30 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-expanded={mobileMenuOpen}
               aria-label={t.navMenuLabel}
-              className="lg:hidden p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70"
+              className="lg:hidden p-2 rounded-full text-[#6e6e73] dark:text-[#a1a1a6] hover:bg-black/[0.04] dark:hover:bg-white/[0.08] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
-        {/* Collapsible Tablet & Mobile Menu (< 1024px) */}
+        {/* Collapsible Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="animate-navPop lg:hidden px-4 pt-2 pb-4 border-t border-black/5 dark:border-white/10 bg-white/95 dark:bg-[#0c0c0e]/95 backdrop-blur-xl max-h-[calc(100vh-4rem)] overflow-y-auto shadow-lg">
-            <nav aria-label={t.navMenuLabel} className="flex flex-col gap-1 max-w-xl mx-auto">
+          <div className="animate-navPop lg:hidden px-4 pt-2 pb-4 border-t border-black/[0.06] dark:border-white/[0.08] bg-[#fbfbfd]/95 dark:bg-[#161617]/95 backdrop-blur-xl max-h-[calc(100vh-3.5rem)] overflow-y-auto shadow-lg">
+            <nav aria-label={t.navMenuLabel} className="flex flex-col gap-0.5 max-w-xl mx-auto">
               {navLinks.map((link) => {
-                const Icon = link.icon;
                 const isActive = currentTab === link.id;
                 return (
                   <button
                     key={link.id}
                     type="button"
                     onClick={() => handleSelectNav(link.id)}
-                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-3 text-start transition-colors ${
+                    className={`w-full min-h-[44px] px-3 py-2.5 rounded-xl text-sm font-medium flex items-center justify-between text-start transition-colors ${
                       isActive
-                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 shadow-xs'
-                        : 'text-zinc-700 dark:text-zinc-300 hover:bg-black/5 dark:hover:bg-white/5'
+                        ? 'bg-black/[0.06] dark:bg-white/[0.1] text-[#1d1d1f] dark:text-white font-semibold'
+                        : 'text-[#6e6e73] dark:text-[#a1a1a6] hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'
                     }`}
                   >
-                    <Icon className="w-4 h-4 opacity-80 shrink-0" />
                     <span className="truncate">{link.label}</span>
                   </button>
                 );
@@ -410,9 +395,9 @@ export const Navbar: React.FC<NavbarProps> = ({
         )}
       </header>
 
-      {/* Mobile bottom tab bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 backdrop-blur-2xl bg-white/90 dark:bg-[#0c0c0e]/90 border-t border-black/10 dark:border-white/10">
-        <div className="grid grid-cols-5 h-14 items-center">
+      {/* Slim Mobile Bottom Navigation */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 backdrop-blur-2xl bg-[#fbfbfd]/90 dark:bg-[#161617]/90 border-t border-black/[0.08] dark:border-white/[0.08]">
+        <div className="grid grid-cols-5 h-12 items-center">
           {[
             { id: 'home', label: t.navHome, icon: TrendingUp },
             { id: 'markets', label: t.navMarkets, icon: TrendingUp },
@@ -429,11 +414,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => handleSelectNav(tab.id)}
                 className={`flex flex-col items-center justify-center py-1 transition-colors min-w-0 ${
                   isActive
-                    ? 'text-zinc-950 dark:text-white font-semibold'
-                    : 'text-zinc-400 dark:text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300'
+                    ? 'text-[#0071e3] dark:text-[#2997ff] font-medium'
+                    : 'text-[#86868b] hover:text-[#1d1d1f] dark:hover:text-[#f5f5f7]'
                 }`}
               >
-                <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.5]' : 'stroke-[1.75]'}`} />
+                <Icon className={`w-4 h-4 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.7]'}`} />
                 <span className="text-[10px] mt-0.5 tracking-tight truncate max-w-[68px]">
                   {tab.label}
                 </span>
@@ -443,19 +428,19 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* In-App Delete Account Confirmation Modal */}
+      {/* Delete Account Confirmation Modal */}
       {confirmDeleteOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-          <div className="relative w-full max-w-md bg-white dark:bg-[#18181b] rounded-2xl p-6 shadow-2xl border border-black/10 dark:border-white/10 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-md">
+          <div className="relative w-full max-w-md bg-white dark:bg-[#1c1c1e] rounded-3xl p-6 shadow-2xl border border-black/[0.08] dark:border-white/[0.1] space-y-4">
             <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400">
-              <AlertTriangle className="w-6 h-6 shrink-0" />
-              <h3 className="text-lg font-bold">{t.deleteAccount}</h3>
+              <AlertTriangle className="w-5 h-5 shrink-0" />
+              <h3 className="text-base font-semibold">{t.deleteAccount}</h3>
             </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            <p className="text-xs text-[#6e6e73] dark:text-[#a1a1a6] leading-relaxed">
               {t.deleteConfirm}
             </p>
             {deleteError && (
-              <div className="p-3 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs">
+              <div className="p-3 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs">
                 {deleteError}
               </div>
             )}
@@ -464,7 +449,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 onClick={() => setConfirmDeleteOpen(false)}
                 disabled={deleting}
-                className="px-4 py-2 rounded-lg bg-black/5 dark:bg-white/10 text-xs font-semibold"
+                className="px-4 py-2 rounded-full bg-black/[0.05] dark:bg-white/[0.1] text-xs font-medium"
               >
                 {t.cancelBtn}
               </button>
@@ -472,7 +457,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 onClick={handleConfirmDeleteAccount}
                 disabled={deleting}
-                className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold disabled:opacity-50"
+                className="px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium disabled:opacity-50"
               >
                 {deleting ? t.deletingBtn : t.deleteAccount}
               </button>

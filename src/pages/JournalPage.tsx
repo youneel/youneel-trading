@@ -316,18 +316,17 @@ export const JournalPage: React.FC<JournalPageProps> = ({ lang, onOpenAuth, quot
   return (
     <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/5 dark:border-white/10 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/[0.08] dark:border-white/[0.08] pb-6">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">
+          <div className="flex flex-wrap items-baseline gap-2.5">
+            <h1 className="text-3xl font-semibold tracking-[-0.025em] text-[#1d1d1f] dark:text-[#f5f5f7]">
               {t.journalTitle}
             </h1>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold">
-              <ShieldCheck className="w-3 h-3" />
-              {t.serverValidatedBadge}
+            <span className="text-xs font-medium text-[#6e6e73] dark:text-[#86868b]">
+              · {t.serverValidatedBadge}
             </span>
           </div>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">{t.journalSubtitle}</p>
+          <p className="text-sm text-[#6e6e73] dark:text-[#a1a1a6] mt-1">{t.journalSubtitle}</p>
         </div>
 
         <div className="flex items-center gap-2.5">

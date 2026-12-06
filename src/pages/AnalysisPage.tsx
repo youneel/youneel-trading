@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   RefreshCw,
   AlertTriangle,
@@ -95,6 +96,7 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
   onOpenTerminal,
 }) => {
   const t = translations[lang];
+  const reducedMotion = Boolean(useReducedMotion());
   const {
     timezonePref,
     setTimezonePref,
@@ -302,18 +304,15 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
       {/* Header & Controls */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-black/10 dark:border-white/10 pb-5">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
+          <div className="flex flex-wrap items-baseline gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-[#1d1d1f] dark:text-[#f5f5f7]">
               {t.analysisTitle}
             </h1>
-            <span className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-mono font-bold text-zinc-700 dark:text-zinc-300" dir="ltr">
-              {snap?.modelVersion || 'YOUNEEL-QUANT-v2.1'}
-            </span>
-            <span className="text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+            <span className="text-xs font-medium text-[#6e6e73] dark:text-[#86868b]">
               · {t.presentSessionOnlyBadge}
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+          <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-[#a1a1a6] mt-1">
             {t.analysisSubtitle}
           </p>
         </div>
@@ -377,31 +376,38 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({
       </div>
 
       {/* Mode Switcher: Technical Daily Bias vs Fundamental Macro (CPI/FOMC/PPI/NFP) */}
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setAnalysisMode('technical')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
-            analysisMode === 'technical'
-              ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 shadow-xs'
-              : 'bg-black/5 dark:bg-white/10 text-zinc-600 dark:text-zinc-300 hover:bg-black/10 dark:hover:bg-white/15'
-          }`}
-        >
-          <Activity className="w-3.5 h-3.5" />
-          <span>{t.modeTechnicalBias}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setAnalysisMode('fundamental')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
-            analysisMode === 'fundamental'
-              ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 shadow-xs'
-              : 'bg-black/5 dark:bg-white/10 text-zinc-600 dark:text-zinc-300 hover:bg-black/10 dark:hover:bg-white/15'
-          }`}
-        >
-          <Landmark className="w-3.5 h-3.5" />
-          <span>{t.modeFundamentalMacro}</span>
-        </button>
+      <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-black/[0.05] dark:bg-white/[0.08]">
+        {(
+          [
+            { id: 'technical', label: t.modeTechnicalBias, icon: <Activity className="w-3.5 h-3.5" /> },
+            { id: 'fundamental', label: t.modeFundamentalMacro, icon: <Landmark className="w-3.5 h-3.5" /> },
+          ] as const
+        ).map((tab) => {
+          const active = analysisMode === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setAnalysisMode(tab.id)}
+              className={`relative px-4 py-2 rounded-lg text-xs font-medium flex items-center gap-2 transition-colors ${
+                active
+                  ? 'text-[#1d1d1f] dark:text-white'
+                  : 'text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId={reducedMotion ? undefined : 'analysis-mode-pill'}
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-lg bg-white dark:bg-[#2c2c2e] shadow-xs"
+                />
+              )}
+              <span className="relative z-10">{tab.icon}</span>
+              <span className="relative z-10">{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* 8-Instrument Selector Strip */}

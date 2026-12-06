@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { AppleInteractiveCard } from '../components/AppleMotion';
 import {
   Calendar,
   ChevronDown,
@@ -15,7 +17,6 @@ import {
   Filter,
   ArrowUpRight,
   Globe,
-  Sparkles,
   X,
   ShieldAlert,
 } from 'lucide-react';
@@ -255,6 +256,7 @@ function buildDeterministicAnalystFallback(
 
 export const NewsPage: React.FC<NewsPageProps> = ({ lang }) => {
   const t = translations[lang];
+  const reducedMotion = Boolean(useReducedMotion());
   const {
     timezonePref,
     setTimezonePref,
@@ -619,13 +621,13 @@ export const NewsPage: React.FC<NewsPageProps> = ({ lang }) => {
   return (
     <div className="space-y-6 max-w-6xl mx-auto px-4 sm:px-6 py-6">
       {/* Page Header */}
-      <div className="border-b border-black/5 dark:border-white/10 pb-6">
+      <div className="border-b border-black/[0.08] dark:border-white/[0.08] pb-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">
+            <h1 className="text-3xl font-semibold tracking-[-0.025em] text-[#1d1d1f] dark:text-[#f5f5f7]">
               {t.newsTitle}
             </h1>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">{t.newsSubtitle}</p>
+            <p className="text-sm text-[#6e6e73] dark:text-[#a1a1a6] mt-1">{t.newsSubtitle}</p>
           </div>
 
           {/* Explicit Timezone Picker */}
@@ -650,41 +652,39 @@ export const NewsPage: React.FC<NewsPageProps> = ({ lang }) => {
         </div>
 
         {/* Primary View Tabs */}
-        <div className="flex flex-wrap items-center gap-2 mt-5">
-          <button
-            type="button"
-            onClick={() => setActiveTab('today')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
-              activeTab === 'today'
-                ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 shadow-xs'
-                : 'bg-black/5 dark:bg-white/10 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-            }`}
-          >
-            {t.tabToday}
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('old')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
-              activeTab === 'old'
-                ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 shadow-xs'
-                : 'bg-black/5 dark:bg-white/10 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-            }`}
-          >
-            {t.tabOldNews}
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('macro')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-              activeTab === 'macro'
-                ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 shadow-xs'
-                : 'bg-black/5 dark:bg-white/10 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-            }`}
-          >
-            <Landmark className="w-3.5 h-3.5" />
-            <span>{t.tabMacroEvents}</span>
-          </button>
+        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] mt-5">
+          {(
+            [
+              { id: 'today', label: t.tabToday, icon: null },
+              { id: 'old', label: t.tabOldNews, icon: null },
+              { id: 'macro', label: t.tabMacroEvents, icon: <Landmark className="w-3.5 h-3.5" /> },
+            ] as const
+          ).map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative px-4 py-2 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+                  active
+                    ? 'text-[#1d1d1f] dark:text-white'
+                    : 'text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId={reducedMotion ? undefined : 'news-tab-pill'}
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-lg bg-white dark:bg-[#2c2c2e] shadow-xs"
+                  />
+                )}
+                {tab.icon && <span className="relative z-10">{tab.icon}</span>}
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -980,37 +980,36 @@ export const NewsPage: React.FC<NewsPageProps> = ({ lang }) => {
               </div>
             )}
 
-            {/* ANIMATED SPOTLIGHT: Top Market Driver of the Day (Click to Open In-Site Analyst Window) */}
+            {/* Featured Top Market Driver of the Day */}
             {!loadingNews && topSpotlightNews && (
-              <div className="animate-spotlight-glow rounded-2xl border bg-white dark:bg-[#121214] transition-all duration-200 hover:-translate-y-0.5">
-                <button
-                  type="button"
-                  onClick={() => openAnalystModal(topSpotlightNews)}
-                  className="w-full text-start rounded-2xl p-5 sm:p-6 space-y-3 focus:outline-hidden group"
-                >
+              <AppleInteractiveCard
+                onClick={() => openAnalystModal(topSpotlightNews)}
+                tiltStrength={2.2}
+                className="w-full text-start rounded-3xl border border-black/[0.08] dark:border-white/[0.08] hover:border-black/20 dark:hover:border-white/25 bg-white dark:bg-[#161618] p-6 sm:p-7 transition-colors group"
+              >
+                <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <span className="font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                      <span className="font-semibold text-[#0066cc] dark:text-[#2997ff]">
                         {selectedAsset === 'ALL'
                           ? t.topNewsSpotlightLabel
                           : `${t.topNewsForMarketPrefix} ${selectedAsset}`}
                       </span>
                       {topSpotlightNews.macroEventLink && (
                         <>
-                          <span aria-hidden="true" className="text-zinc-400">·</span>
-                          <span className="font-mono font-bold text-amber-600 dark:text-amber-400" dir="ltr">
+                          <span aria-hidden="true" className="text-[#86868b]">·</span>
+                          <span className="font-mono font-semibold text-amber-600 dark:text-amber-400" dir="ltr">
                             {topSpotlightNews.macroEventLink}
                           </span>
                         </>
                       )}
-                      <span aria-hidden="true" className="text-zinc-400">·</span>
-                      <span className="text-zinc-500 dark:text-zinc-400 font-medium" dir="ltr">
+                      <span aria-hidden="true" className="text-[#86868b]">·</span>
+                      <span className="text-[#6e6e73] dark:text-[#a1a1a6] font-medium" dir="ltr">
                         {topSpotlightNews.source}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5 text-[11px] font-mono text-zinc-500 dark:text-zinc-400 tabular-nums" dir="ltr">
+                    <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#6e6e73] dark:text-[#86868b] tabular-nums" dir="ltr">
                       <Clock className="w-3 h-3" />
                       <span>{formatDateTime(topSpotlightNews.publishedAt, lang)}</span>
                       <span>({timezoneOffsetLabel})</span>
@@ -1018,30 +1017,30 @@ export const NewsPage: React.FC<NewsPageProps> = ({ lang }) => {
                   </div>
 
                   <h2
-                    className="text-lg sm:text-xl font-extrabold tracking-tight text-zinc-950 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors leading-snug"
+                    className="text-lg sm:text-xl font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7] group-hover:text-[#0066cc] dark:group-hover:text-[#2997ff] transition-colors leading-snug"
                     dir="ltr"
                   >
                     {topSpotlightNews.title}
                   </h2>
 
                   {topSpotlightNews.summary && (
-                    <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed" dir="ltr">
+                    <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-[#a1a1a6] line-clamp-2 leading-relaxed" dir="ltr">
                       {topSpotlightNews.summary}
                     </p>
                   )}
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-black/5 dark:border-white/10">
-                    <div className="flex flex-wrap items-center gap-2 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300" dir="ltr">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-mono font-medium text-[#1d1d1f] dark:text-[#d1d1d6]" dir="ltr">
                       {(topSpotlightNews.relatedInstruments || []).join(' · ')}
                     </div>
 
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-[#0066cc] dark:text-[#2997ff]">
                       <span>{t.clickForAnalystView}</span>
-                      <ArrowUpRight className="w-4 h-4 rtl:rotate-[-90deg] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      <ArrowUpRight className="w-3.5 h-3.5 rtl:rotate-[-90deg] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </span>
                   </div>
-                </button>
-              </div>
+                </div>
+              </AppleInteractiveCard>
             )}
 
             {/* Key US Macro Schedule Strip (CPI, FOMC, PPI, NFP) in User's Selected Timezone + Effect on Selected Market */}
@@ -1176,33 +1175,33 @@ export const NewsPage: React.FC<NewsPageProps> = ({ lang }) => {
                 {/* Dedicated Session 1: News of the Present (Today / Last 24h) */}
                 <section
                   data-testid="present-news-session"
-                  className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.03] dark:bg-emerald-500/[0.04] p-4 sm:p-5 space-y-4"
+                  className="rounded-3xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#161618] p-5 sm:p-6 space-y-4"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-emerald-500/15 pb-3.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/[0.06] dark:border-white/[0.08] pb-3.5">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-zinc-950 dark:text-white">
+                        <Clock className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff] shrink-0" />
+                        <h2 className="text-base sm:text-lg font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
                           {t.presentNewsSectionTitle}
                         </h2>
                         <span
                           dir="ltr"
-                          className="font-mono text-[11px] font-bold text-emerald-700 dark:text-emerald-400 tabular-nums"
+                          className="font-mono text-[11px] font-medium text-[#6e6e73] dark:text-[#86868b] tabular-nums"
                         >
                           · {presentNews.length} {t.presentNewsCountSuffix}
                         </span>
                       </div>
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                      <p className="text-xs text-[#6e6e73] dark:text-[#a1a1a6]">
                         {t.presentNewsSectionDesc}
                       </p>
                     </div>
-                    <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 shrink-0 tabular-nums" dir="ltr">
+                    <div className="text-[11px] font-mono text-[#6e6e73] dark:text-[#86868b] shrink-0 tabular-nums" dir="ltr">
                       {formatDate(new Date(), lang)} · {timezoneOffsetLabel}
                     </div>
                   </div>
 
                   {presentNews.length === 0 ? (
-                    <div className="py-8 px-4 text-center rounded-xl bg-white/80 dark:bg-[#121214]/80 border border-black/5 dark:border-white/5 text-xs text-zinc-500 dark:text-zinc-400">
+                    <div className="py-8 px-4 text-center rounded-xl bg-[#f5f5f7] dark:bg-black/30 border border-black/[0.05] dark:border-white/[0.06] text-xs text-[#6e6e73] dark:text-[#86868b]">
                       {t.noPresentNewsForFilter}
                     </div>
                   ) : (
@@ -1476,9 +1475,8 @@ export const NewsPage: React.FC<NewsPageProps> = ({ lang }) => {
               {/* Modal Top Bar */}
               <div className="flex items-start justify-between gap-4 border-b border-black/10 dark:border-white/10 pb-4">
                 <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-emerald-700 dark:text-emerald-400 font-bold">
-                    <Sparkles className="w-4 h-4 shrink-0" />
-                    <span>{t.analystModalTitle}</span>
+                  <div className="text-xs text-[#0066cc] dark:text-[#2997ff] font-semibold">
+                    {t.analystModalTitle}
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-500 dark:text-zinc-400" dir="ltr">
                     <span>{modalItem.source}</span>

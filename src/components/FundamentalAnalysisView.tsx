@@ -13,7 +13,6 @@ import {
   Layers,
   ShieldAlert,
   GitCompare,
-  Sparkles,
   FileText,
   ArrowUpRight,
 } from 'lucide-react';
@@ -820,9 +819,8 @@ export const FundamentalAnalysisView: React.FC<FundamentalAnalysisViewProps> = (
                       {t.sourceAttributionLabel}
                     </span>
                     {activeStageObj.aiInterpretation?.used && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-mono text-zinc-500">
-                        <Sparkles className="w-3 h-3" />
-                        <span>{activeStageObj.aiInterpretation.model}</span>
+                      <span className="text-[10px] font-mono text-[#6e6e73] dark:text-[#86868b]">
+                        {activeStageObj.aiInterpretation.model}
                       </span>
                     )}
                   </div>
