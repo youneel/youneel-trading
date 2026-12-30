@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ExternalLink, AlertTriangle } from 'lucide-react';
+import { ExternalLink, AlertTriangle, Copy, Check } from 'lucide-react';
 import { Language, translations } from '../lib/i18n';
 import { AppleInteractiveCard, AppleScrollReveal } from '../components/AppleMotion';
 
@@ -19,12 +19,26 @@ interface PartnerPortal {
   logoBgClass: string;
   logoImgClass: string;
   category: 'broker' | 'propfirm';
+  couponCode?: string;
 }
 
 export const BrokersPage: React.FC<BrokersPageProps> = ({ lang }) => {
   const t = translations[lang];
   const [filter, setFilter] = useState<CategoryFilter>('all');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const reducedMotion = Boolean(useReducedMotion());
+
+  const handleCopyCoupon = async (id: string, code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch {
+      // Fallback ignored if clipboard permission is unavailable
+    }
+    setCopiedId(id);
+    window.setTimeout(() => {
+      setCopiedId((prev) => (prev === id ? null : prev));
+    }, 2000);
+  };
 
   const primaryBroker: PartnerPortal = {
     id: 'infinox',
@@ -70,6 +84,18 @@ export const BrokersPage: React.FC<BrokersPageProps> = ({ lang }) => {
       logoBgClass: 'bg-white dark:bg-[#1c1c1e] border border-black/[0.08] dark:border-white/[0.1]',
       logoImgClass: 'w-full h-full object-contain p-1.5',
       category: 'propfirm',
+      couponCode: 'YOUNEEL',
+    },
+    {
+      id: 'fundednext',
+      name: 'FundedNext',
+      tagline: t.fundedNextTagline,
+      link: 'https://fundednext.com/?fpr=YOUNEEL',
+      logoSrc: '/assets/aistudio/image_53f3d710.png',
+      logoBgClass: 'bg-black',
+      logoImgClass: 'w-full h-full object-contain p-1',
+      category: 'propfirm',
+      couponCode: 'YOUNEEL',
     },
   ];
 
@@ -158,15 +184,49 @@ export const BrokersPage: React.FC<BrokersPageProps> = ({ lang }) => {
               </p>
             </div>
 
-            <a
-              href={partner.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-3 px-5 rounded-full bg-[#1d1d1f] text-white hover:bg-[#333336] dark:bg-[#f5f5f7] dark:text-[#1d1d1f] dark:hover:bg-white font-medium text-sm transition-colors flex items-center justify-center gap-2"
-            >
-              <span>{isProp ? t.openPropFirmPortal : t.openLiveAccount}</span>
-              <ExternalLink className="w-3.5 h-3.5 rtl:rotate-180" />
-            </a>
+            <div className="space-y-3">
+              {partner.couponCode && (
+                <div
+                  className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] dark:bg-[#1c1c1e] border border-black/[0.06] dark:border-white/[0.08]"
+                  dir="ltr"
+                >
+                  <span className="text-xs text-[#6e6e73] dark:text-[#a1a1a6]">
+                    Use coupon code:{' '}
+                    <span className="font-mono font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] tracking-wide">
+                      {partner.couponCode}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyCoupon(partner.id, partner.couponCode!)}
+                    aria-label={`Copy coupon code ${partner.couponCode}`}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#0066cc] dark:text-[#2997ff] hover:opacity-80 transition-opacity shrink-0"
+                  >
+                    {copiedId === partner.id ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+
+              <a
+                href={partner.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3 px-5 rounded-full bg-[#1d1d1f] text-white hover:bg-[#333336] dark:bg-[#f5f5f7] dark:text-[#1d1d1f] dark:hover:bg-white font-medium text-sm transition-colors flex items-center justify-center gap-2"
+              >
+                <span>{isProp ? t.openPropFirmPortal : t.openLiveAccount}</span>
+                <ExternalLink className="w-3.5 h-3.5 rtl:rotate-180" />
+              </a>
+            </div>
           </div>
         </AppleInteractiveCard>
       </AppleScrollReveal>
