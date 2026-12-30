@@ -441,6 +441,7 @@ export interface Translations {
   tmgmDescription: string;
   tmgmFeatures: string[];
   cmmTagline: string;
+  infinoxTagline: string;
   affiliateDisclosure: string;
   riskWarning: string;
 
@@ -1235,7 +1236,8 @@ export const translations: Record<Language, Translations> = {
       'MetaTrader 4 & MetaTrader 5',
     ],
     cmmTagline: 'Funded Trading & Prop Firm Challenges',
-    affiliateDisclosure: 'AFFILIATE DISCLOSURE: YOUNEEL TRADING provides official partner registration links for HFM, TMGM, and Capital Mint Markets. Registering through these links supports platform research at no extra fee.',
+    infinoxTagline: 'Global Multi-Asset CFD & FX Broker',
+    affiliateDisclosure: 'AFFILIATE DISCLOSURE: YOUNEEL TRADING provides official partner registration links for TMGM, HFM, Infinox, and Capital Mint Markets. Registering through these links supports platform research at no extra fee.',
     riskWarning: 'RISK WARNING: CFDs and leveraged financial instruments carry a high level of risk to your capital and may not be suitable for all investors. Never trade with money you cannot afford to lose.',
 
     contactTitle: 'Official Social Channels',
@@ -2021,7 +2023,8 @@ export const translations: Record<Language, Translations> = {
       'منصتا MetaTrader 4 و MetaTrader 5',
     ],
     cmmTagline: 'تحديات التداول والحسابات المموّلة (Prop Firm)',
-    affiliateDisclosure: 'إفصاح الشراكة: توفر YOUNEEL TRADING روابط تسجيل رسمية مع شركات HFM و TMGM و Capital Mint Markets. يدعم التسجيل عبر هذه الروابط استمرار أبحاث المنصة دون أي تكلفة إضافية عليك.',
+    infinoxTagline: 'وسيط عالمي متعدد الأصول والعقود مقابل الفروقات',
+    affiliateDisclosure: 'إفصاح الشراكة: توفر YOUNEEL TRADING روابط تسجيل رسمية مع شركات TMGM و HFM و Infinox و Capital Mint Markets. يدعم التسجيل عبر هذه الروابط استمرار أبحاث المنصة دون أي تكلفة إضافية عليك.',
     riskWarning: 'تحذير المخاطر: تنطوي عقود الفروقات والتداول بالرافعة المالية على درجة عالية من المخاطرة برأس المال وقد لا تكون مناسبة لجميع المستثمرين. لا تتداول بأموال لا يمكنك تحمل خسارتها.',
 
     contactTitle: 'القنوات الرسمية للتواصل',
